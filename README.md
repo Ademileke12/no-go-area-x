@@ -49,7 +49,7 @@ Without Supabase environment variables configured, the app runs in a schema-fait
    supabase functions deploy get-signed-media
    ```
 6. Create a moderator account in **Authentication → Users** and assign `{"role": "admin"}` in that user's `raw_app_meta_data` so they can sign in at `/admin` (or `#admin`).
-7. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` (or in your hosting dashboard).
+7. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env` (or in your hosting dashboard).
 
 ### 3. Add Pre-Recorded Welcome Voice Clips (Optional)
 
@@ -63,7 +63,7 @@ Until uploaded, the Language Gate uses a Web Speech synthesis fallback triggered
 
 - **Build command**: `npm run build`
 - **Output directory**: `dist`
-- **Environment variables**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL`
+- **Environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `VITE_APP_URL`
 - Add an SPA rewrite rule (`/* -> /index.html`) so direct `/admin` links resolve cleanly.
 
 ---

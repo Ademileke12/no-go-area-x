@@ -340,7 +340,7 @@ export const pcm: Dictionary = {
     confirmComotForeverBtn: 'Yes, Comot Forever',
     cancelBtn: 'Cancel Am',
     noTakedowns: 'No comot post request dey yet.',
-    previewNote: 'Preview Mode: Set VITE_SUPABASE_URL & admin JWT role for production lock.',
+    previewNote: 'Preview Mode: Set NEXT_PUBLIC_SUPABASE_URL & admin JWT role for production lock.',
     migrationTitle: 'Turn On Full Cross-Device Visitor & User Stats',
     migrationBody:
       'Run the SQL setup inside Supabase SQL Editor to count visitors across all phones and read total anonymous users. Right now e dey show live Postgres post totals + dis browser visitor log.',

@@ -7,6 +7,9 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Expose both VITE_ and NEXT_PUBLIC_ prefixed vars to the client bundle
+    // (Vercel's Supabase integration provisions NEXT_PUBLIC_* names).
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     plugins: [
       react(),
       tailwindcss(),

@@ -332,7 +332,7 @@ export const en = {
     confirmComotForeverBtn: 'Confirm Comot Forever',
     cancelBtn: 'Cancel',
     noTakedowns: 'No comot / takedown requests yet.',
-    previewNote: 'Preview Mode: Configure VITE_SUPABASE_URL & admin JWT role for production lock.',
+    previewNote: 'Preview Mode: Configure NEXT_PUBLIC_SUPABASE_URL & admin JWT role for production lock.',
     migrationTitle: 'Enable Full Cross-Device Visitor & Auth User Stats',
     migrationBody:
       'Run the SQL setup in Supabase SQL Editor to count visitors across all devices and read total registered anonymous users. Currently showing live Postgres post/comment totals + this browser visitor log.',
