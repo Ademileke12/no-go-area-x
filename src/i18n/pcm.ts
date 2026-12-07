@@ -27,6 +27,8 @@ export const pcm: Dictionary = {
     back: 'Go Back',
     installApp: 'Put App',
     primaryNavAria: 'Main navigation',
+    openMenuAria: 'Open menu',
+    closeMenuAria: 'Close menu',
   },
   legal: {
     persistentNotice:

@@ -20,6 +20,8 @@ export const en = {
     back: 'Back',
     installApp: 'Install App',
     primaryNavAria: 'Primary navigation',
+    openMenuAria: 'Open navigation menu',
+    closeMenuAria: 'Close navigation menu',
   },
   legal: {
     persistentNotice:

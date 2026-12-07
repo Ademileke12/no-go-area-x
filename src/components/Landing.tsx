@@ -138,14 +138,14 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10 space-y-6">
       {/* Main Nigerian Street Signage Hero Block (Flat Flag Green + Danfo Yellow Accent) */}
-      <div className="relative border-2 border-ink dark:border-paper/85 rounded-[6px] bg-nigeria-green text-paper shadow-[6px_6px_0px_#121212] dark:shadow-[6px_6px_0px_rgba(247,243,234,0.35)] overflow-hidden">
+      <div className="relative border-2 border-ink dark:border-paper/85 rounded-[6px] bg-nigeria-green text-paper shadow-[4px_4px_0px_#121212] sm:shadow-[6px_6px_0px_#121212] dark:shadow-[4px_4px_0px_rgba(247,243,234,0.35)] overflow-hidden">
         {/* Top Danfo Yellow Caution Ribbon */}
-        <div className="bg-danfo text-ink border-b-2 border-ink px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-signage text-[11px] sm:text-sm tracking-wider inline-flex flex-wrap items-center gap-1.5">
+        <div className="bg-danfo text-ink border-b-2 border-ink px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-signage text-xs sm:text-sm tracking-wider inline-flex flex-wrap items-center gap-1.5">
             <NoGoAreaMark iconSize={22} outlineTone="ink" />
             <span>— {dict.landing.kicker}</span>
           </span>
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wide">
+          <span className="text-xs font-bold uppercase tracking-wide">
             {dict.landing.statStates} · {dict.landing.statAnon}
           </span>
         </div>
@@ -153,29 +153,29 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
         {/* Asymmetrical Split: Left Signage Headline + Right Folded-Arms Clay 3D Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Copy & Primary Actions */}
-          <div className="lg:col-span-7 p-4 sm:p-8 lg:p-11 flex flex-col justify-between gap-6 sm:gap-7">
-            <div className="space-y-3.5 sm:space-y-4">
-              <h1 className="font-signage text-[26px] sm:text-5xl lg:text-[52px] leading-[1.06] tracking-tight text-paper break-words">
+          <div className="lg:col-span-7 min-w-0 p-4 sm:p-8 lg:p-11 flex flex-col justify-between gap-6 sm:gap-7">
+            <div className="space-y-4">
+              <h1 className="font-signage text-[30px] sm:text-5xl lg:text-[56px] leading-[1.06] tracking-tight text-paper break-words">
                 {dict.landing.headline}
               </h1>
 
-              <p className="text-sm sm:text-lg leading-relaxed text-paper/95 max-w-xl">
+              <p className="text-base sm:text-xl leading-relaxed text-paper/95 max-w-xl">
                 {dict.landing.subcopy}
               </p>
 
               <p
-                className="text-lg sm:text-2xl text-danfo leading-snug"
+                className="text-xl sm:text-[26px] text-danfo leading-snug"
                 style={{ fontFamily: 'var(--font-hand)' }}
               >
                 &ldquo;{dict.brand.mission}&rdquo;
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 min-w-0">
               <button
                 type="button"
                 onClick={onEnterBoard}
-                className="btn-signage bg-danfo text-ink px-5 sm:px-6 py-3.5 text-sm sm:text-base whitespace-nowrap"
+                className="btn-signage w-full sm:w-auto bg-danfo text-ink px-5 sm:px-6 py-3.5 text-base sm:text-lg text-center whitespace-normal sm:whitespace-nowrap"
               >
                 {dict.landing.primaryCta} →
               </button>
@@ -183,18 +183,18 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
               <button
                 type="button"
                 onClick={onShareStory}
-                className="btn-signage bg-paper text-ink px-5 py-3.5 text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                className="btn-signage w-full sm:w-auto bg-paper text-ink px-5 py-3.5 text-base sm:text-lg inline-flex items-center justify-center gap-2 text-center whitespace-normal sm:whitespace-nowrap"
               >
-                <PenNoticeIcon size={19} />
+                <PenNoticeIcon size={20} className="shrink-0" />
                 <span>{dict.landing.secondaryCta}</span>
               </button>
             </div>
           </div>
 
           {/* Right 3D Matte Clay Folded-Arms Figure Block */}
-          <div className="lg:col-span-5 relative bg-nigeria-green-dark border-t-2 lg:border-t-0 lg:border-l-2 border-ink flex flex-col justify-between p-4 gap-2">
+          <div className="lg:col-span-5 min-w-0 relative bg-nigeria-green-dark border-t-2 lg:border-t-0 lg:border-l-2 border-ink flex flex-col justify-between p-4 gap-2">
             <div className="flex items-start justify-between gap-2 text-xs font-signage text-danfo/95 z-10 pointer-events-none">
-              <div className="inline-flex items-center gap-2 sm:gap-2.5">
+              <div className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <span className="inline-flex items-center justify-center bg-danfo border-2 border-ink rounded-[4px] p-1 sm:p-1.5 shadow-[3px_3px_0px_#121212] shrink-0">
                   <CrossedFingersXIcon
                     size={52}
@@ -228,7 +228,7 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-paper/85 pt-2 border-t border-paper/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-paper/85 pt-2 border-t border-paper/20">
               <span>{dict.landing.statVoice}</span>
               <span>{dict.landing.exifWipedTag}</span>
             </div>
@@ -240,19 +240,21 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
 
       {/* Grounded 2-Column Street Handbill Summary (Asymmetrical, Zero SaaS 3-Card Grid) */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-        <div className="md:col-span-7 card-notice p-5 sm:p-6 space-y-2.5">
+        <div className="md:col-span-7 min-w-0 card-notice p-5 sm:p-6 space-y-2.5">
           <div className="flex items-center gap-2 text-nigeria-green dark:text-danfo">
-            <ShieldAnonIcon size={20} />
-            <h2 className="font-signage text-lg">{dict.landing.protectTitle}</h2>
+            <ShieldAnonIcon size={22} className="shrink-0" />
+            <h2 className="font-signage text-lg sm:text-xl">{dict.landing.protectTitle}</h2>
           </div>
-          <p className="text-sm sm:text-base leading-relaxed text-ink/85 dark:text-paper/85">
+          <p className="text-[15px] sm:text-base leading-relaxed text-ink/85 dark:text-paper/85">
             {dict.landing.protectBody}
           </p>
         </div>
 
-        <div className="md:col-span-5 card-notice p-5 sm:p-6 bg-paper-warm dark:bg-paper-dark-raised space-y-2.5">
-          <p className="font-signage text-sm text-warning-red">{dict.landing.disclaimerTitle}</p>
-          <p className="text-sm leading-relaxed text-ink/90 dark:text-paper/90">
+        <div className="md:col-span-5 min-w-0 card-notice p-5 sm:p-6 bg-paper-warm dark:bg-paper-dark-raised space-y-2.5">
+          <p className="font-signage text-sm sm:text-base text-warning-red">
+            {dict.landing.disclaimerTitle}
+          </p>
+          <p className="text-[15px] sm:text-base leading-relaxed text-ink/90 dark:text-paper/90">
             {dict.legal.persistentNotice}
           </p>
         </div>

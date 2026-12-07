@@ -109,7 +109,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               onClick={() => onOpen(post)}
               className="text-left group block w-full focus-visible:outline-none"
             >
-              <h2 className="font-signage text-base sm:text-xl leading-snug text-ink dark:text-paper group-hover:text-nigeria-green dark:group-hover:text-danfo transition-colors break-words">
+              <h2 className="font-signage text-[17px] sm:text-xl leading-snug text-ink dark:text-paper group-hover:text-nigeria-green dark:group-hover:text-danfo transition-colors break-words">
                 {post.company_name || post.location_address}
               </h2>
               {post.company_name && (
@@ -166,7 +166,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-sm sm:text-[15px] leading-relaxed text-ink/90 dark:text-paper/90 line-clamp-4 break-words">
+            <p className="text-[15px] sm:text-base leading-relaxed text-ink/90 dark:text-paper/90 line-clamp-4 break-words">
               {post.story_text}
             </p>
           )}

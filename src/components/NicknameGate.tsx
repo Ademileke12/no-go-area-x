@@ -96,18 +96,18 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
                 }}
                 aria-invalid={Boolean(errorText)}
                 aria-describedby="nickname-error-msg"
-                className="flex-1 min-h-[48px] px-3.5 py-2.5 text-base font-semibold border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-ink dark:text-paper placeholder:text-ink-muted/65 dark:placeholder:text-ink-dark-muted/65"
+                className="flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 text-base font-semibold border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-ink dark:text-paper placeholder:text-ink-muted/65 dark:placeholder:text-ink-dark-muted/65"
               />
               <button
                 type="button"
                 onClick={handleSuggest}
-                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-xs font-signage uppercase tracking-wide hover:bg-danfo hover:text-ink transition-colors whitespace-nowrap"
+                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-xs sm:text-sm font-signage uppercase tracking-wide hover:bg-danfo hover:text-ink transition-colors text-center whitespace-normal sm:whitespace-nowrap"
               >
                 {dict.nicknameGate.suggestBtn}
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span
                 id="nickname-error-msg"
                 role="alert"
@@ -115,7 +115,7 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
               >
                 {errorText ?? dict.nicknameGate.savedDeviceNote}
               </span>
-              <span className="tabular-nums text-ink-muted dark:text-ink-dark-muted shrink-0 ml-2">
+              <span className="tabular-nums text-ink-muted dark:text-ink-dark-muted shrink-0">
                 {value.trim().length}/20
               </span>
             </div>
@@ -127,7 +127,7 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
             <button
               type="submit"
               disabled={Boolean(validationError)}
-              className="btn-signage flex-1 bg-nigeria-green text-paper px-5 py-3 text-base"
+              className="btn-signage w-full sm:flex-1 bg-nigeria-green text-paper px-5 py-3 text-base text-center"
             >
               {dict.nicknameGate.continueBtn}
             </button>
@@ -135,7 +135,7 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
               <button
                 type="button"
                 onClick={onSkipToFeed}
-                className="min-h-[48px] px-4 py-3 border-2 border-ink dark:border-paper/70 rounded-[4px] text-sm font-bold text-ink dark:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised transition-colors whitespace-nowrap"
+                className="min-h-[48px] w-full sm:w-auto px-4 py-3 border-2 border-ink dark:border-paper/70 rounded-[4px] text-sm font-bold text-ink dark:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised transition-colors text-center whitespace-normal sm:whitespace-nowrap"
               >
                 {dict.nicknameGate.skipToFeed}
               </button>

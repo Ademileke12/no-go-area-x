@@ -336,3 +336,13 @@ export const SearchIcon: React.FC<IconProps> = ({ className = '', size = 20, tit
     <path d="M15.6 15.6L20.4 20.4" />
   </svg>
 );
+
+/** Chunky hand-drawn 3-bar hamburger menu icon */
+export const MenuIcon: React.FC<IconProps> = ({ className = '', size = 20, title }) => (
+  <svg {...baseProps(size, className)} aria-hidden={!title} role={title ? 'img' : undefined}>
+    {title && <title>{title}</title>}
+    <path d="M4 6.5H20" />
+    <path d="M4 12H20" />
+    <path d="M4 17.5H20" />
+  </svg>
+);

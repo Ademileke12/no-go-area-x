@@ -185,7 +185,7 @@ export const LanguageGate: React.FC<LanguageGateProps> = ({
                 stopWelcomeVoice();
                 onContinue();
               }}
-              className="btn-signage bg-danfo text-ink px-6 py-3 text-base shrink-0 whitespace-nowrap"
+              className="btn-signage w-full sm:w-auto bg-danfo text-ink px-6 py-3 text-base text-center whitespace-normal sm:whitespace-nowrap shrink-0"
             >
               {dict.languageGate.continueBtn} →
             </button>

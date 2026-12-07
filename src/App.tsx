@@ -7,7 +7,7 @@ import { LanguageGate } from './components/LanguageGate.tsx';
 import { NicknameGate } from './components/NicknameGate.tsx';
 import { OfflineBanner, PWAInstallButton } from './components/PWAControls.tsx';
 import { NigerianDivider } from './components/patterns/NigerianPatterns.tsx';
-import { MoonIcon, NoGoAreaMark, SunIcon } from './components/icons/CustomIcons.tsx';
+import { CloseIcon, MenuIcon, MoonIcon, NoGoAreaMark, SunIcon } from './components/icons/CustomIcons.tsx';
 
 const Feed = lazy(() => import('./components/Feed.tsx').then((m) => ({ default: m.Feed })));
 const PostWizard = lazy(() =>
@@ -67,6 +67,7 @@ export default function App() {
   const [afterNicknameTarget, setAfterNicknameTarget] = useState<AppRoute>('feed');
   const [afterLangTarget, setAfterLangTarget] = useState<AppRoute>('nickname');
   const [toast, setToast] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const dict = getDictionary(lang);
 
@@ -96,6 +97,7 @@ export default function App() {
   }, []);
 
   const navigate = useCallback((nextRoute: AppRoute, nextPostId?: string) => {
+    setMobileMenuOpen(false);
     if (nextRoute === 'post' && nextPostId) {
       window.location.hash = `post/${nextPostId}`;
       setRouteState({ route: 'post', postId: nextPostId });
@@ -182,6 +184,7 @@ export default function App() {
   };
 
   const handleStartWizard = () => {
+    setMobileMenuOpen(false);
     if (!nickname) {
       setAfterNicknameTarget('wizard');
       navigate('nickname');
@@ -191,7 +194,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col paper-board-bg text-ink dark:text-paper">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip flex flex-col paper-board-bg text-ink dark:text-paper">
       <OfflineBanner lang={lang} />
 
       {/* Clean Single-Row 3-Zone Top Bar + Mobile Quick Nav */}
@@ -250,76 +253,110 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Primary Action + Compact Utility Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Zone 3: Theme Toggle + Desktop Actions + Mobile Hamburger Button */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label={darkMode ? dict.nav.toggleThemeLight : dict.nav.toggleThemeDark}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink transition-colors"
+              className="min-h-[42px] min-w-[42px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
             >
               {darkMode ? <SunIcon size={18} /> : <MoonIcon size={18} />}
             </button>
 
-            <PWAInstallButton lang={lang} />
+            <div className="hidden md:flex items-center gap-2">
+              <PWAInstallButton lang={lang} />
+
+              <button
+                type="button"
+                onClick={handleStartWizard}
+                className="min-h-[42px] px-3.5 py-1.5 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
+              >
+                {dict.nav.post}
+              </button>
+            </div>
 
             <button
               type="button"
-              onClick={handleStartWizard}
-              className="min-h-[40px] px-2.5 sm:px-3.5 py-1.5 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileMenuOpen ? dict.nav.closeMenuAria : dict.nav.openMenuAria}
+              className={`md:hidden min-h-[42px] min-w-[42px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] transition-colors cursor-pointer ${
+                mobileMenuOpen
+                  ? 'bg-danfo text-ink'
+                  : 'bg-paper-warm dark:bg-paper-dark-raised text-ink dark:text-paper'
+              }`}
             >
-              {dict.nav.post}
+              {mobileMenuOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Quick Navigation Strip */}
-        <nav
-          aria-label={dict.nav.primaryNavAria}
-          className="md:hidden border-t border-ink/15 dark:border-paper/15 bg-paper-warm/70 dark:bg-paper-dark px-3 py-1 flex items-center justify-between gap-4 overflow-x-auto text-xs font-bold"
-        >
-          <button
-            type="button"
-            onClick={() => navigate('feed')}
-            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
-              route === 'feed' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
-            }`}
+        {/* Mobile Hamburger Menu Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label={dict.nav.primaryNavAria}
+            className="md:hidden border-t-2 border-ink dark:border-paper/80 bg-paper dark:bg-paper-dark px-4 py-4 space-y-2.5 shadow-[0_6px_0px_#121212]"
           >
-            {dict.nav.feed}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('language')}
-            className="min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {dict.nav.switchLang}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('terms')}
-            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
-              route === 'terms' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
-            }`}
-          >
-            {dict.nav.terms}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTakedownPostRef('');
-              navigate('takedown');
-            }}
-            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
-              route === 'takedown' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
-            }`}
-          >
-            {dict.nav.takedown}
-          </button>
-        </nav>
+            <button
+              type="button"
+              onClick={handleStartWizard}
+              className="btn-signage w-full bg-nigeria-green text-paper px-4 py-3 text-base text-center"
+            >
+              {dict.nav.post}
+            </button>
+
+            <div className="grid grid-cols-1 divide-y divide-ink/15 dark:divide-paper/15 border-2 border-ink dark:border-paper/75 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised">
+              <button
+                type="button"
+                onClick={() => navigate('feed')}
+                className={`min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer ${
+                  route === 'feed' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+                }`}
+              >
+                {dict.nav.feed}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('language')}
+                className="min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer"
+              >
+                {dict.nav.switchLang}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('terms')}
+                className={`min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer ${
+                  route === 'terms' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+                }`}
+              >
+                {dict.nav.terms}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTakedownPostRef('');
+                  navigate('takedown');
+                }}
+                className={`min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer ${
+                  route === 'takedown' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+                }`}
+              >
+                {dict.nav.takedown}
+              </button>
+            </div>
+
+            <div className="pt-1">
+              <PWAInstallButton lang={lang} fullWidth />
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Main View */}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0 overflow-x-clip">
         <Suspense
           fallback={
             <div className="mx-auto max-w-3xl px-4 py-10">

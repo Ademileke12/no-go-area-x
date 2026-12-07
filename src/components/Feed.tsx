@@ -207,14 +207,14 @@ export const Feed: React.FC<FeedProps> = ({
     <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8 space-y-6">
       {/* Asymmetrical Left-Aligned Notice-Board Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="max-w-2xl space-y-1.5">
+        <div className="max-w-2xl min-w-0 space-y-1.5">
           <p className="font-signage text-xs tracking-wider text-nigeria-green dark:text-danfo">
             {dict.brand.streetSignLabel}
           </p>
-          <h1 className="font-signage text-2xl sm:text-4xl leading-none text-ink dark:text-paper break-words">
+          <h1 className="font-signage text-[26px] sm:text-4xl leading-none text-ink dark:text-paper break-words">
             {dict.feed.title}
           </h1>
-          <p className="text-sm sm:text-base text-ink-muted dark:text-ink-dark-muted">
+          <p className="text-[15px] sm:text-base text-ink-muted dark:text-ink-dark-muted">
             {dict.feed.subtitle}
           </p>
         </div>
@@ -222,9 +222,9 @@ export const Feed: React.FC<FeedProps> = ({
         <button
           type="button"
           onClick={onStartPost}
-          className="btn-signage w-full md:w-auto bg-danfo text-ink px-5 py-3 text-sm sm:text-base inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
+          className="btn-signage w-full md:w-auto bg-danfo text-ink px-5 py-3 text-base inline-flex items-center justify-center gap-2 shrink-0 text-center whitespace-normal sm:whitespace-nowrap"
         >
-          <PenNoticeIcon size={19} />
+          <PenNoticeIcon size={19} className="shrink-0" />
           <span>{dict.feed.pinNewCta}</span>
         </button>
       </div>

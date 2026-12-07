@@ -195,7 +195,7 @@ export const TakedownPage: React.FC<TakedownPageProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="btn-signage bg-ink text-danfo px-6 py-3 text-sm sm:text-base"
+              className="btn-signage w-full sm:w-auto bg-ink text-danfo px-6 py-3 text-base text-center whitespace-normal"
             >
               {submitting ? '...' : dict.legal.takedownSubmit}
             </button>

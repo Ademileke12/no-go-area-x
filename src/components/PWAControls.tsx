@@ -4,7 +4,10 @@ import { getDictionary } from '../i18n/index.ts';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall.ts';
 import { CloseIcon } from './icons/CustomIcons.tsx';
 
-export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
+export const PWAInstallButton: React.FC<{ lang: Language; fullWidth?: boolean }> = ({
+  lang,
+  fullWidth = false,
+}) => {
   const dict = getDictionary(lang);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -16,7 +19,9 @@ export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
       <button
         type="button"
         onClick={install}
-        className="min-h-[40px] px-2 sm:px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink text-[11px] sm:text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
+        className={`min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer ${
+          fullWidth ? 'w-full text-center' : ''
+        }`}
       >
         {dict.nav.installApp}
       </button>
@@ -29,7 +34,9 @@ export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="min-h-[40px] px-2 sm:px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-[11px] sm:text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
+          className={`min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer ${
+            fullWidth ? 'w-full text-center' : ''
+          }`}
         >
           {dict.nav.installApp}
         </button>
