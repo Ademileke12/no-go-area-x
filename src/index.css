@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * No Go Area X — Design Tokens
+ * Nigerian Street Notice Board & Danfo Signage System
+ */
+@theme {
+  /* Core Brand & Surface Palette */
+  --color-nigeria-green: #008751;
+  --color-nigeria-green-dark: #006B40;
+  --color-paper: #F7F3EA;
+  --color-paper-warm: #EFE8D8;
+  --color-paper-dark: #1B1A17;
+  --color-paper-dark-raised: #24231E;
+  --color-ink: #121212;
+  --color-ink-muted: #4A4842;
+  --color-ink-dark-muted: #BEB8A8;
+  --color-danfo: #FFC20E;
+  --color-danfo-dark: #E0A800;
+  --color-warning-red: #D62828;
+  --color-warning-red-dark: #B01E1E;
+  --color-tape: #E9DEC3;
+  --color-tape-dark: #3A362C;
+
+  /* Typography — Self-hosted WOFF2 (Archivo Black, Public Sans, Caveat Brush) */
+  --font-display: "Archivo Black", "Arial Narrow", sans-serif;
+  --font-body: "Public Sans", "Segoe UI", sans-serif;
+  --font-hand: "Caveat Brush", cursive;
+
+  /* Radii — Rectangular street signage (4px–6px, never pills) */
+  --radius-sign: 4px;
+  --radius-card: 6px;
+
+  /* Hard Offset Shadows — Zero soft SaaS blur */
+  --shadow-hard: 4px 4px 0px #121212;
+  --shadow-hard-sm: 2px 2px 0px #121212;
+  --shadow-hard-lg: 6px 6px 0px #121212;
+  --shadow-hard-light: 4px 4px 0px #F7F3EA;
+  --shadow-hard-green: 4px 4px 0px #008751;
+  --shadow-hard-yellow: 4px 4px 0px #FFC20E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-signage {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    text-wrap: balance;
+  }
+
+  /* Accessible focus ring across light and dark modes */
+  *:focus-visible {
+    outline: 3px solid var(--color-danfo);
+    outline-offset: 2px;
+  }
+}
+
+/* Reusable Notice-Board & Signage Utilities */
+.card-notice {
+  background-color: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+}
+
+.dark .card-notice {
+  background-color: var(--color-paper-dark);
+  border-color: rgba(247, 243, 234, 0.78);
+  box-shadow: 4px 4px 0px rgba(247, 243, 234, 0.28);
+}
+
+.btn-signage {
+  min-height: 48px;
+  border-radius: var(--radius-sign);
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 140ms ease;
+  cursor: pointer;
+}
+
+.btn-signage:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--color-ink);
+}
+
+.btn-signage:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--color-ink);
+}
+
+.btn-signage:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dark .btn-signage {
+  border-color: var(--color-paper);
+  box-shadow: 4px 4px 0px rgba(247, 243, 234, 0.35);
+}
+
+.dark .btn-signage:hover:not(:disabled) {
+  box-shadow: 5px 5px 0px rgba(247, 243, 234, 0.45);
+}
+
+.dark .btn-signage:active:not(:disabled) {
+  box-shadow: 1px 1px 0px rgba(247, 243, 234, 0.35);
+}
+
+/* Rubber Stamp Styling */
+.rubber-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-width: 2.5px;
+  border-style: solid;
+  border-radius: 3px;
+  padding: 0.15rem 0.5rem;
+  line-height: 1.15;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* Subtle paper grain overlay using lightweight CSS repeating pattern (zero network requests) */
+.paper-board-bg {
+  background-color: var(--color-paper-warm);
+  background-image: radial-gradient(rgba(18, 18, 18, 0.055) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.dark .paper-board-bg {
+  background-color: var(--color-ink);
+  background-image: radial-gradient(rgba(247, 243, 234, 0.05) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

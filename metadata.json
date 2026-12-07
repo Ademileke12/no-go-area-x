@@ -1,0 +1,6 @@
+{
+  "name": "No Go Area X",
+  "description": "Say no to poor salary and working environment. An anonymous Nigerian notice board for sharing honest workplace experiences.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
