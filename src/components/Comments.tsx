@@ -40,12 +40,12 @@ export const Comments: React.FC<CommentsProps> = ({
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetchComments(postId)
+    fetchComments(postId, lang)
       .then((list) => {
         if (active) setComments(list);
       })
       .catch(() => {
-        if (active) setError('Could not load comments.');
+        if (active) setError(dict.feed.commentsLoadError);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -53,7 +53,7 @@ export const Comments: React.FC<CommentsProps> = ({
     return () => {
       active = false;
     };
-  }, [postId]);
+  }, [dict.feed.commentsLoadError, lang, postId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,12 +65,12 @@ export const Comments: React.FC<CommentsProps> = ({
 
     setSubmitting(true);
     try {
-      const created = await createComment(postId, nickname, body, uid);
+      const created = await createComment(postId, nickname, body, uid, lang);
       setComments((prev) => [...prev, created]);
       setBody('');
       onCommentCountDelta(1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not post comment.');
+      setError(err instanceof Error ? err.message : dict.feed.commentsPostError);
     } finally {
       setSubmitting(false);
     }
@@ -78,11 +78,11 @@ export const Comments: React.FC<CommentsProps> = ({
 
   const handleDeleteOwn = async (comment: Comment) => {
     try {
-      await deleteOwnComment(comment.id, postId, uid);
+      await deleteOwnComment(comment.id, postId, uid, lang);
       setComments((prev) => prev.filter((c) => c.id !== comment.id));
       onCommentCountDelta(-1);
     } catch {
-      onNotify('Could not remove your comment.');
+      onNotify(dict.feed.commentsDeleteError);
     }
   };
 
@@ -197,7 +197,7 @@ export const Comments: React.FC<CommentsProps> = ({
                         dateTime={comment.created_at}
                         className="text-ink-muted dark:text-ink-dark-muted tabular-nums"
                       >
-                        {formatRelativeTime(comment.created_at)}
+                        {formatRelativeTime(comment.created_at, lang)}
                       </time>
                     </div>
 

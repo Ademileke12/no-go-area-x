@@ -9,7 +9,7 @@ import {
 } from '../services/dataService.ts';
 import { PostCard } from './PostCard.tsx';
 import { ReportModal } from './ReportModal.tsx';
-import { FilterIcon, PenNoticeIcon } from './icons/CustomIcons.tsx';
+import { CloseIcon, FilterIcon, PenNoticeIcon, SearchIcon } from './icons/CustomIcons.tsx';
 import { NigerianDivider } from './patterns/NigerianPatterns.tsx';
 
 interface FeedProps {
@@ -34,8 +34,21 @@ export const Feed: React.FC<FeedProps> = ({
     state: '',
     lga: '',
     salary_status: '',
+    search: '',
   });
+  const [searchInput, setSearchInput] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+
+  // Debounce workplace search input (320ms) so mobile 3G data isn't wasted per keystroke
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === filters.search) return;
+    const t = window.setTimeout(() => {
+      setFilters((f) => ({ ...f, search: trimmed }));
+    }, 320);
+    return () => window.clearTimeout(t);
+  }, [searchInput, filters.search]);
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [cursor, setCursor] = useState<FeedCursor | null>(null);
@@ -46,21 +59,28 @@ export const Feed: React.FC<FeedProps> = ({
   const [reportTarget, setReportTarget] = useState<Post | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (showSearch) {
+      searchInputRef.current?.focus();
+    }
+  }, [showSearch]);
 
   const loadInitial = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchFeedPosts(filters, null, uid);
+      const res = await fetchFeedPosts(filters, null, uid, lang);
       setPosts(res.posts);
       setCursor(res.nextCursor);
       setHasMore(res.hasMore);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load notices.');
+      setError(err instanceof Error ? err.message : dict.feed.loadError);
     } finally {
       setLoading(false);
     }
-  }, [filters, uid]);
+  }, [dict.feed.loadError, filters, lang, uid]);
 
   useEffect(() => {
     loadInitial();
@@ -83,7 +103,7 @@ export const Feed: React.FC<FeedProps> = ({
     if (!hasMore || loadingMore || !cursor) return;
     setLoadingMore(true);
     try {
-      const res = await fetchFeedPosts(filters, cursor, uid);
+      const res = await fetchFeedPosts(filters, cursor, uid, lang);
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         const fresh = res.posts.filter((p) => !seen.has(p.id));
@@ -92,11 +112,11 @@ export const Feed: React.FC<FeedProps> = ({
       setCursor(res.nextCursor);
       setHasMore(res.hasMore);
     } catch {
-      onNotify('Could not load more notices right now.');
+      onNotify(dict.feed.loadMoreError);
     } finally {
       setLoadingMore(false);
     }
-  }, [cursor, filters, hasMore, loadingMore, onNotify, uid]);
+  }, [cursor, dict.feed.loadMoreError, filters, hasMore, lang, loadingMore, onNotify, uid]);
 
   // Infinite scroll IntersectionObserver
   useEffect(() => {
@@ -132,7 +152,7 @@ export const Feed: React.FC<FeedProps> = ({
     );
 
     try {
-      await togglePostReaction(target.id, uid, currentlyReacted);
+      await togglePostReaction(target.id, uid, currentlyReacted, lang);
     } catch {
       // Rollback on failure
       setPosts((prev) =>
@@ -146,7 +166,7 @@ export const Feed: React.FC<FeedProps> = ({
             : p
         )
       );
-      onNotify('Could not save thumbs up. Check your connection.');
+      onNotify(dict.feed.reactError);
     }
   };
 
@@ -168,9 +188,20 @@ export const Feed: React.FC<FeedProps> = ({
     }
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFilters((f) => ({ ...f, search: searchInput.trim() }));
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput('');
+    setFilters((f) => ({ ...f, search: '' }));
+  };
+
   const lgas = getLgasForState(filters.state);
   const activeFilterCount =
     (filters.state ? 1 : 0) + (filters.lga ? 1 : 0) + (filters.salary_status ? 1 : 0);
+  const hasActiveSearch = filters.search.length > 0;
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8 space-y-6">
@@ -180,7 +211,7 @@ export const Feed: React.FC<FeedProps> = ({
           <p className="font-signage text-xs tracking-wider text-nigeria-green dark:text-danfo">
             {dict.brand.streetSignLabel}
           </p>
-          <h1 className="font-signage text-3xl sm:text-4xl leading-none text-ink dark:text-paper">
+          <h1 className="font-signage text-2xl sm:text-4xl leading-none text-ink dark:text-paper break-words">
             {dict.feed.title}
           </h1>
           <p className="text-sm sm:text-base text-ink-muted dark:text-ink-dark-muted">
@@ -191,18 +222,18 @@ export const Feed: React.FC<FeedProps> = ({
         <button
           type="button"
           onClick={onStartPost}
-          className="btn-signage bg-danfo text-ink px-5 py-3 text-sm sm:text-base inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
+          className="btn-signage w-full md:w-auto bg-danfo text-ink px-5 py-3 text-sm sm:text-base inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
         >
           <PenNoticeIcon size={19} />
           <span>{dict.feed.pinNewCta}</span>
         </button>
       </div>
 
-      {/* Controls Bar: Trending / Latest Tabs + Filter Trigger */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Controls Bar: Trending / Latest Tabs + Icon-Only Search Trigger + Filter Trigger */}
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div
           role="tablist"
-          aria-label="Sort notices"
+          aria-label={dict.feed.sortNoticesAria}
           className="inline-flex border-2 border-ink dark:border-paper/80 rounded-[4px] overflow-hidden bg-paper dark:bg-paper-dark"
         >
           <button
@@ -210,7 +241,7 @@ export const Feed: React.FC<FeedProps> = ({
             role="tab"
             aria-selected={filters.sort === 'trending'}
             onClick={() => setFilters((f) => ({ ...f, sort: 'trending' }))}
-            className={`min-h-[44px] px-4 py-2 font-signage text-xs sm:text-sm uppercase tracking-wide whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] px-3 sm:px-4 py-2 font-signage text-[11px] sm:text-sm uppercase tracking-wide whitespace-nowrap transition-colors ${
               filters.sort === 'trending'
                 ? 'bg-nigeria-green text-paper'
                 : 'text-ink dark:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised'
@@ -223,7 +254,7 @@ export const Feed: React.FC<FeedProps> = ({
             role="tab"
             aria-selected={filters.sort === 'latest'}
             onClick={() => setFilters((f) => ({ ...f, sort: 'latest' }))}
-            className={`min-h-[44px] px-4 py-2 font-signage text-xs sm:text-sm uppercase tracking-wide whitespace-nowrap border-l-2 border-ink dark:border-paper/80 transition-colors ${
+            className={`min-h-[44px] px-3 sm:px-4 py-2 font-signage text-[11px] sm:text-sm uppercase tracking-wide whitespace-nowrap border-l-2 border-ink dark:border-paper/80 transition-colors ${
               filters.sort === 'latest'
                 ? 'bg-nigeria-green text-paper'
                 : 'text-ink dark:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised'
@@ -233,23 +264,106 @@ export const Feed: React.FC<FeedProps> = ({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowFilters((s) => !s)}
-          aria-expanded={showFilters}
-          className={`min-h-[44px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs sm:text-sm uppercase inline-flex items-center gap-2 transition-colors ${
-            showFilters || activeFilterCount > 0
-              ? 'bg-danfo text-ink'
-              : 'bg-paper dark:bg-paper-dark text-ink dark:text-paper'
-          }`}
-        >
-          <FilterIcon size={18} />
-          <span>
-            {dict.feed.filterToggle}
-            {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-          </span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowSearch((s) => !s)}
+            aria-expanded={showSearch}
+            aria-label={dict.feed.searchLabel}
+            title={dict.feed.searchLabel}
+            className={`min-h-[44px] min-w-[44px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] transition-colors cursor-pointer ${
+              showSearch || hasActiveSearch
+                ? 'bg-danfo text-ink'
+                : 'bg-paper dark:bg-paper-dark text-ink dark:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised'
+            }`}
+          >
+            <SearchIcon size={19} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowFilters((s) => !s)}
+            aria-expanded={showFilters}
+            className={`min-h-[44px] px-3 sm:px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-[11px] sm:text-sm uppercase inline-flex items-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap ${
+              showFilters || activeFilterCount > 0
+                ? 'bg-danfo text-ink'
+                : 'bg-paper dark:bg-paper-dark text-ink dark:text-paper'
+            }`}
+          >
+            <FilterIcon size={18} />
+            <span>
+              {dict.feed.filterToggle}
+              {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+            </span>
+          </button>
+        </div>
       </div>
+
+      {/* Expandable Workplace / Company Name Search Box */}
+      {(showSearch || hasActiveSearch) && (
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          aria-label={dict.feed.searchLabel}
+          className="card-notice p-3.5 sm:p-4 space-y-2"
+        >
+          <label
+            htmlFor="workplace-search"
+            className="block font-signage text-xs uppercase tracking-wide text-nigeria-green dark:text-danfo"
+          >
+            {dict.feed.searchLabel}
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1 flex items-center">
+              <SearchIcon
+                size={18}
+                className="absolute left-3.5 text-ink-muted dark:text-ink-dark-muted pointer-events-none"
+              />
+              <input
+                ref={searchInputRef}
+                id="workplace-search"
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={dict.feed.searchPlaceholder}
+                className="w-full min-h-[46px] pl-10 pr-10 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-sm sm:text-base"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label={dict.feed.clearSearch}
+                  className="absolute right-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-ink-muted hover:text-warning-red cursor-pointer"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="btn-signage bg-nigeria-green text-paper px-5 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0"
+            >
+              {dict.feed.searchBtn}
+            </button>
+          </div>
+
+          {hasActiveSearch && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-bold">
+              <span className="text-ink/85 dark:text-paper/85">
+                {dict.feed.searchResultBanner.replace('{query}', filters.search)}
+              </span>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="underline text-warning-red cursor-pointer"
+              >
+                {dict.feed.clearSearch}
+              </button>
+            </div>
+          )}
+        </form>
+      )}
 
       {/* Expandable State / LGA / Salary Filter Bar */}
       {showFilters && (
@@ -297,7 +411,7 @@ export const Feed: React.FC<FeedProps> = ({
 
           <div className="space-y-1">
             <label htmlFor="filter-pay" className="block text-xs font-bold uppercase">
-              Pay Status
+              {dict.feed.payStatusLabel}
             </label>
             <select
               id="filter-pay"
@@ -344,7 +458,7 @@ export const Feed: React.FC<FeedProps> = ({
             onClick={loadInitial}
             className="min-h-[44px] px-4 py-2 border-2 border-warning-red rounded-[4px] font-signage text-xs uppercase"
           >
-            Retry
+            {dict.feed.retryBtn}
           </button>
         </div>
       )}
@@ -368,11 +482,24 @@ export const Feed: React.FC<FeedProps> = ({
         </div>
       ) : posts.length === 0 ? (
         <div className="card-notice p-7 sm:p-10 max-w-xl space-y-3">
-          <h2 className="font-signage text-xl">{dict.feed.emptyTitle}</h2>
+          <h2 className="font-signage text-xl">
+            {hasActiveSearch
+              ? dict.feed.searchEmptyTitle.replace('{query}', filters.search)
+              : dict.feed.emptyTitle}
+          </h2>
           <p className="text-sm text-ink-muted dark:text-ink-dark-muted">
-            {dict.feed.emptyBody}
+            {hasActiveSearch ? dict.feed.searchEmptyBody : dict.feed.emptyBody}
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
+            {hasActiveSearch && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs uppercase"
+              >
+                {dict.feed.clearSearch}
+              </button>
+            )}
             {activeFilterCount > 0 && (
               <button
                 type="button"

@@ -40,37 +40,20 @@ export const TermsPage: React.FC<LegalPageProps> = ({ lang, onBack }) => {
 
         <div className="space-y-4 text-sm sm:text-base leading-relaxed">
           <div>
-            <h2 className="font-signage text-base mb-1">1. Anonymous Firsthand Accounts Only</h2>
-            <p>
-              No Go Area X is a public notice board for workers in Nigeria to share firsthand
-              experiences regarding unpaid salaries, wage deductions, and unsafe working conditions.
-              Do not post rumors, fabricated claims, or secondhand gossip.
-            </p>
+            <h2 className="font-signage text-base mb-1">{dict.legal.termsSections.s1Title}</h2>
+            <p>{dict.legal.termsSections.s1Body}</p>
           </div>
           <div>
-            <h2 className="font-signage text-base mb-1">2. No Naming Private Individuals or Doxxing</h2>
-            <p>
-              Describe the workplace, location, job role, and pay/safety conditions. Never include
-              personal phone numbers, private home addresses, bank details, or target private
-              individuals by full name.
-            </p>
+            <h2 className="font-signage text-base mb-1">{dict.legal.termsSections.s2Title}</h2>
+            <p>{dict.legal.termsSections.s2Body}</p>
           </div>
           <div>
-            <h2 className="font-signage text-base mb-1">3. Privacy &amp; Data Minimization</h2>
-            <p>
-              We do not require accounts, emails, or real names to read or post. We store no
-              tracking analytics or device fingerprints. Images are compressed and stripped of
-              EXIF/GPS metadata on your device, and voice notes are pitch- and formant-disguised
-              before upload.
-            </p>
+            <h2 className="font-signage text-base mb-1">{dict.legal.termsSections.s3Title}</h2>
+            <p>{dict.legal.termsSections.s3Body}</p>
           </div>
           <div>
-            <h2 className="font-signage text-base mb-1">4. Community Reporting &amp; Moderation</h2>
-            <p>
-              Any post or comment receiving 5 community reports is automatically hidden pending
-              human review. Employers or affected parties may also file a formal review or takedown
-              request at any time.
-            </p>
+            <h2 className="font-signage text-base mb-1">{dict.legal.termsSections.s4Title}</h2>
+            <p>{dict.legal.termsSections.s4Body}</p>
           </div>
         </div>
       </div>
@@ -96,21 +79,24 @@ export const TakedownPage: React.FC<TakedownPageProps> = ({
     e.preventDefault();
     setError(null);
     if (name.trim().length < 2 || !email.includes('@') || reason.trim().length < 20) {
-      setError('Please enter your name, a valid email, and at least 20 characters explaining your request.');
+      setError(dict.legal.takedownValidationError);
       return;
     }
 
     setSubmitting(true);
     try {
-      await submitTakedownRequest({
-        post_reference: postRef,
-        requester_name: name,
-        contact_email: email,
-        reason,
-      });
+      await submitTakedownRequest(
+        {
+          post_reference: postRef,
+          requester_name: name,
+          contact_email: email,
+          reason,
+        },
+        lang
+      );
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not submit request.');
+      setError(err instanceof Error ? err.message : dict.legal.takedownSubmitError);
     } finally {
       setSubmitting(false);
     }
@@ -157,7 +143,7 @@ export const TakedownPage: React.FC<TakedownPageProps> = ({
                 type="text"
                 value={postRef}
                 onChange={(e) => setPostRef(e.target.value)}
-                placeholder="Paste Post ID (e.g. #A1B2C3D4 or full UUID) or workplace name"
+                placeholder={dict.legal.takedownPostRefPlaceholder}
                 className="w-full min-h-[48px] px-3.5 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised font-mono text-sm"
               />
             </div>

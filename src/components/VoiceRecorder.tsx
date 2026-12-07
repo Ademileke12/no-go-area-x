@@ -142,14 +142,10 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
 
         setProcessing(true);
         try {
-          const result = await disguiseVoiceBlob(rawBlob);
+          const result = await disguiseVoiceBlob(rawBlob, lang);
           onDisguisedReady(result.blob, result.previewUrl, result.durationSec);
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Could not disguise voice recording. Please try again.'
-          );
+          setError(err instanceof Error ? err.message : dict.wizard.voice.processError);
         } finally {
           setProcessing(false);
         }
@@ -206,7 +202,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           {/* Live Timer + Road Progress Bar */}
           <div className="flex items-center justify-between">
             <span className="font-signage text-sm uppercase tracking-wider text-ink dark:text-paper">
-              {recording ? 'RECORDING LIVE' : 'READY TO RECORD'}
+              {recording ? dict.wizard.voice.recordingLive : dict.wizard.voice.readyToRecord}
             </span>
             <span className="font-signage text-lg tabular-nums text-warning-red">
               {formatTimer(elapsedSec)} / 02:00
@@ -267,7 +263,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
             {dict.wizard.voice.processing}
           </p>
           <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
-            Pitch shift + formant masking running locally on your device.
+            {dict.wizard.voice.localDisguiseHint}
           </p>
         </div>
       )}
@@ -308,7 +304,11 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
               className="min-h-[44px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink text-xs font-signage uppercase tracking-wide inline-flex items-center gap-2"
             >
               {isPlayingPreview ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-              <span>{isPlayingPreview ? 'Pause Preview' : 'Play Disguised Audio'}</span>
+              <span>
+                {isPlayingPreview
+                  ? dict.wizard.voice.pausePreviewBtn
+                  : dict.wizard.voice.playPreviewBtn}
+              </span>
             </button>
 
             <button

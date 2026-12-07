@@ -237,3 +237,102 @@ export const StopIcon: React.FC<IconProps> = ({ className = '', size = 20, title
     <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" />
   </svg>
 );
+
+/**
+ * Brand "X" Emblem: Left and right index fingers (next to the thumb on each hand)
+ * crossing each other diagonally to form an unmistakable X ("No Go Area").
+ */
+export const CrossedFingersXIcon: React.FC<
+  IconProps & {
+    /** Use "ink" when placed on fixed bright surfaces (Danfo yellow / Nigeria green) */
+    outlineTone?: 'adaptive' | 'ink';
+  }
+> = ({ className = '', size = 24, title, outlineTone = 'adaptive' }) => {
+  const strokeClass =
+    outlineTone === 'ink' ? 'stroke-ink' : 'stroke-ink dark:stroke-paper';
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      className={`inline-block shrink-0 ${strokeClass} ${className}`}
+      aria-hidden={!title}
+      role={title ? 'img' : undefined}
+    >
+      {title && <title>{title}</title>}
+
+      {/* Back Hand (Left Hand: index finger points up-right ↗) */}
+      <g strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        {/* Curled middle/ring/pinky fist */}
+        <path
+          d="M7.6 18.0 L4.9 20.7 C4.1 21.6 4.0 23.2 4.8 24.4 L6.9 26.9 C7.9 27.9 9.7 28.0 10.9 27.0 L13.4 24.4 L10.7 20.7 Z"
+          fill="#A96032"
+        />
+        {/* Extended left index finger forming / leg of X */}
+        <path
+          d="M7.75 17.85 L21.85 3.75 A2.05 2.05 0 0 1 24.75 6.65 L10.65 20.75 Z"
+          fill="#BA6D3C"
+        />
+        {/* Tucked thumb beside index finger */}
+        <path
+          d="M10.4 19.6 L13.4 19.1 C14.5 19.0 15.1 20.1 14.5 21.1 L12.9 23.2 C12.2 24.0 10.9 23.9 10.2 23.0 L9.4 21.6 Z"
+          fill="#BA6D3C"
+        />
+        {/* Curled finger creases */}
+        <path d="M6.4 22.8 L8.5 20.8" strokeWidth="1.4" />
+        <path d="M8.1 24.9 L10.2 22.8" strokeWidth="1.4" />
+      </g>
+
+      {/* Front Hand (Right Hand mirrored: index finger points up-left ↖ crossing over left) */}
+      <g
+        transform="translate(32, 0) scale(-1, 1)"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Curled middle/ring/pinky fist */}
+        <path
+          d="M7.6 18.0 L4.9 20.7 C4.1 21.6 4.0 23.2 4.8 24.4 L6.9 26.9 C7.9 27.9 9.7 28.0 10.9 27.0 L13.4 24.4 L10.7 20.7 Z"
+          fill="#BA6D3C"
+        />
+        {/* Extended right index finger forming \ leg of X */}
+        <path
+          d="M7.75 17.85 L21.85 3.75 A2.05 2.05 0 0 1 24.75 6.65 L10.65 20.75 Z"
+          fill="#CE7E49"
+        />
+        {/* Tucked thumb beside index finger */}
+        <path
+          d="M10.4 19.6 L13.4 19.1 C14.5 19.0 15.1 20.1 14.5 21.1 L12.9 23.2 C12.2 24.0 10.9 23.9 10.2 23.0 L9.4 21.6 Z"
+          fill="#CE7E49"
+        />
+        {/* Curled finger creases */}
+        <path d="M6.4 22.8 L8.5 20.8" strokeWidth="1.4" />
+        <path d="M8.1 24.9 L10.2 22.8" strokeWidth="1.4" />
+      </g>
+    </svg>
+  );
+};
+
+/** Inline lockup rendering "NO GO AREA" + crossed-index-fingers X emblem */
+export const NoGoAreaMark: React.FC<{
+  iconSize?: number;
+  className?: string;
+  outlineTone?: 'adaptive' | 'ink';
+}> = ({ iconSize = 22, className = '', outlineTone = 'adaptive' }) => (
+  <span className={`inline-flex items-center gap-1 whitespace-nowrap ${className}`}>
+    <span>NO GO AREA</span>
+    <CrossedFingersXIcon size={iconSize} outlineTone={outlineTone} />
+    <span className="sr-only">X</span>
+  </span>
+);
+
+/** Chunky hand-drawn magnifying glass for workplace search */
+export const SearchIcon: React.FC<IconProps> = ({ className = '', size = 20, title }) => (
+  <svg {...baseProps(size, className)} aria-hidden={!title} role={title ? 'img' : undefined}>
+    {title && <title>{title}</title>}
+    <circle cx="10.8" cy="10.8" r="6.4" />
+    <path d="M15.6 15.6L20.4 20.4" />
+  </svg>
+);

@@ -16,7 +16,7 @@ export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
       <button
         type="button"
         onClick={install}
-        className="min-h-[40px] px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
+        className="min-h-[40px] px-2 sm:px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink text-[11px] sm:text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
       >
         {dict.nav.installApp}
       </button>
@@ -29,7 +29,7 @@ export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="min-h-[40px] px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
+          className="min-h-[40px] px-2 sm:px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-[11px] sm:text-xs font-signage uppercase tracking-wide whitespace-nowrap shrink-0"
         >
           {dict.nav.installApp}
         </button>
@@ -42,20 +42,21 @@ export const PWAInstallButton: React.FC<{ lang: Language }> = ({ lang }) => {
           >
             <div className="card-notice max-w-sm w-full p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-signage text-base">Install No Go Area X</h3>
+                <h3 className="font-signage text-base">{dict.pwa.installModalTitle}</h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  aria-label="Close"
+                  aria-label={dict.pwa.closeAria}
                   className="min-h-[40px] min-w-[40px] flex items-center justify-center"
                 >
                   <CloseIcon size={18} />
                 </button>
               </div>
               <p className="text-sm leading-relaxed">
-                1. Tap the <strong>Share</strong> icon in Safari.
+                {dict.pwa.iosStep1Prefix} <strong>{dict.pwa.iosStep1Strong}</strong>{' '}
+                {dict.pwa.iosStep1Suffix}
                 <br />
-                2. Scroll down and tap <strong>Add to Home Screen</strong>.
+                {dict.pwa.iosStep2Prefix} <strong>{dict.pwa.iosStep2Strong}</strong>.
               </p>
             </div>
           </div>

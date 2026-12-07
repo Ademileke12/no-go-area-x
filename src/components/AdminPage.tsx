@@ -7,7 +7,7 @@ import type {
   SalaryStatus,
   TakedownRequest,
 } from '../types/index.ts';
-import { getDictionary } from '../i18n/index.ts';
+import { formatTemplate, getDictionary } from '../i18n/index.ts';
 import { isSupabaseConfigured } from '../lib/supabase.ts';
 import {
   addAdminCustomStat,
@@ -31,6 +31,7 @@ import {
   CloseIcon,
   CommentIcon,
   MicIcon,
+  NoGoAreaMark,
   ReportIcon,
   ShieldAnonIcon,
   ThumbUpIcon,
@@ -61,66 +62,74 @@ const EXTRA_METRICS_STORAGE_KEY = 'ngax_admin_pinned_extra_metrics_v1';
 
 const EXTRA_METRIC_DEFINITIONS: Array<{
   key: ExtraMetricKey;
-  label: string;
-  compute: (s: AdminDashboardStats) => { value: string; sub: string };
+  compute: (
+    s: AdminDashboardStats,
+    dict: ReturnType<typeof getDictionary>
+  ) => { label: string; value: string; sub: string };
 }> = [
   {
     key: 'voice_share',
-    label: 'Voice Note Share',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.voiceShareLabel,
       value: s.total_posts > 0 ? `${Math.round((s.voice_posts_count / s.total_posts) * 100)}%` : '0%',
-      sub: `${s.voice_posts_count} voice · ${s.text_posts_count} text`,
+      sub: formatTemplate(d.admin.extraMetrics.voiceShareSub, {
+        voice: s.voice_posts_count,
+        text: s.text_posts_count,
+      }),
     }),
   },
   {
     key: 'photo_share',
-    label: 'Posts With Photo Proof',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.photoShareLabel,
       value: String(s.photo_posts_count),
-      sub:
-        s.total_posts > 0
-          ? `${Math.round((s.photo_posts_count / s.total_posts) * 100)}% of all posts`
-          : '0% of all posts',
+      sub: formatTemplate(d.admin.extraMetrics.photoShareSub, {
+        pct: s.total_posts > 0 ? Math.round((s.photo_posts_count / s.total_posts) * 100) : 0,
+      }),
     }),
   },
   {
     key: 'avg_salary',
-    label: 'Avg Reported Salary',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.avgSalaryLabel,
       value: s.avg_monthly_salary_ngn ? formatNaira(s.avg_monthly_salary_ngn) : '—',
-      sub: 'Monthly NGN where provided',
+      sub: d.admin.extraMetrics.avgSalarySub,
     }),
   },
   {
     key: 'auto_hidden_rate',
-    label: 'Auto-Hidden (5+ Reports)',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.autoHiddenLabel,
       value: String(s.auto_hidden_posts_count),
-      sub: `${s.hidden_posts} total hidden posts`,
+      sub: formatTemplate(d.admin.extraMetrics.autoHiddenSub, { hidden: s.hidden_posts }),
     }),
   },
   {
     key: 'avg_reactions',
-    label: 'Avg Reactions / Post',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.avgReactionsLabel,
       value: s.total_posts > 0 ? (s.total_reactions / s.total_posts).toFixed(1) : '0.0',
-      sub: `${s.total_reactions.toLocaleString('en-NG')} total thumbs-up`,
+      sub: formatTemplate(d.admin.extraMetrics.avgReactionsSub, {
+        total: s.total_reactions.toLocaleString('en-NG'),
+      }),
     }),
   },
   {
     key: 'avg_comments',
-    label: 'Avg Comments / Post',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.avgCommentsLabel,
       value: s.total_posts > 0 ? (s.total_comments / s.total_posts).toFixed(1) : '0.0',
-      sub: `${s.total_comments.toLocaleString('en-NG')} total comments`,
+      sub: formatTemplate(d.admin.extraMetrics.avgCommentsSub, {
+        total: s.total_comments.toLocaleString('en-NG'),
+      }),
     }),
   },
   {
     key: 'posts_7d',
-    label: 'Posts (Last 7 Days)',
-    compute: (s) => ({
+    compute: (s, d) => ({
+      label: d.admin.extraMetrics.posts7dLabel,
       value: String(s.posts_last_7_days),
-      sub: `${s.posts_today} pinned today`,
+      sub: formatTemplate(d.admin.extraMetrics.posts7dSub, { today: s.posts_today }),
     }),
   },
 ];
@@ -264,12 +273,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
     setAuthError(null);
     setSigningIn(true);
     try {
-      const session = await signInAdmin(emailInput.trim(), passwordInput);
+      const session = await signInAdmin(emailInput.trim(), passwordInput, lang);
       setAdminEmail(session.email);
       setPasswordInput('');
       await loadData();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in failed.');
+      setAuthError(err instanceof Error ? err.message : dict.admin.signInFailed);
     } finally {
       setSigningIn(false);
     }
@@ -283,7 +292,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handleCopyId = async (id: string) => {
     try {
       await navigator.clipboard.writeText(id);
-      onNotify(`Copied full Post ID (#${formatShortPostId(id)}).`);
+      onNotify(formatTemplate(dict.admin.copiedPostIdToast, { shortId: formatShortPostId(id) }));
     } catch {
       onNotify(`Post ID: ${id}`);
     }
@@ -292,12 +301,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handlePostStatus = async (postId: string, status: 'published' | 'hidden') => {
     setBusyActionId(postId);
     try {
-      await updatePostStatusAdmin(postId, status);
+      await updatePostStatusAdmin(postId, status, lang);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, status } : p)));
-      onNotify(`Post #${formatShortPostId(postId)} marked as ${status}.`);
+      onNotify(
+        formatTemplate(dict.admin.postStatusUpdatedToast, {
+          shortId: formatShortPostId(postId),
+          status: status === 'published' ? dict.admin.statusPublished : dict.admin.statusHidden,
+        })
+      );
       loadData().catch(() => {});
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not update post status.');
+      onNotify(err instanceof Error ? err.message : dict.admin.postStatusUpdateError);
     } finally {
       setBusyActionId(null);
     }
@@ -306,23 +320,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handlePermanentCommot = async (post: Post, alsoResolveTakedownId?: string) => {
     setBusyActionId(alsoResolveTakedownId ?? post.id);
     try {
-      await deletePostAdmin(post);
+      await deletePostAdmin(post, lang);
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
       if (alsoResolveTakedownId) {
-        await resolveTakedownAdmin(alsoResolveTakedownId, 'resolved');
+        await resolveTakedownAdmin(alsoResolveTakedownId, 'resolved', lang);
         setTakedowns((prev) =>
           prev.map((t) => (t.id === alsoResolveTakedownId ? { ...t, status: 'resolved' } : t))
         );
       }
       setConfirmDeleteId(null);
       onNotify(
-        alsoResolveTakedownId
-          ? `Post #${formatShortPostId(post.id)} commoted permanently & request resolved.`
-          : `Post #${formatShortPostId(post.id)} commoted permanently.`
+        formatTemplate(
+          alsoResolveTakedownId ? dict.admin.commotAndResolveToast : dict.admin.commotToast,
+          { shortId: formatShortPostId(post.id) }
+        )
       );
       loadData().catch(() => {});
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not commot post.');
+      onNotify(err instanceof Error ? err.message : dict.admin.commotError);
     } finally {
       setBusyActionId(null);
     }
@@ -331,16 +346,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handleHideAndResolve = async (post: Post, takedownId: string) => {
     setBusyActionId(takedownId);
     try {
-      await updatePostStatusAdmin(post.id, 'hidden');
-      await resolveTakedownAdmin(takedownId, 'resolved');
+      await updatePostStatusAdmin(post.id, 'hidden', lang);
+      await resolveTakedownAdmin(takedownId, 'resolved', lang);
       setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, status: 'hidden' } : p)));
       setTakedowns((prev) =>
         prev.map((t) => (t.id === takedownId ? { ...t, status: 'resolved' } : t))
       );
-      onNotify(`Post #${formatShortPostId(post.id)} hidden & takedown resolved.`);
+      onNotify(
+        formatTemplate(dict.admin.hideAndResolveToast, { shortId: formatShortPostId(post.id) })
+      );
       loadData().catch(() => {});
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not hide post.');
+      onNotify(err instanceof Error ? err.message : dict.admin.hideError);
     } finally {
       setBusyActionId(null);
     }
@@ -349,12 +366,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handleUpdateTakedown = async (id: string, status: 'reviewed' | 'resolved') => {
     setBusyActionId(id);
     try {
-      await resolveTakedownAdmin(id, status);
+      await resolveTakedownAdmin(id, status, lang);
       setTakedowns((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
-      onNotify(`Request marked as ${status}.`);
+      onNotify(
+        formatTemplate(dict.admin.takedownUpdatedToast, {
+          status: status === 'reviewed' ? dict.admin.takedownReviewed : dict.admin.takedownResolved,
+        })
+      );
       loadData().catch(() => {});
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not update request.');
+      onNotify(err instanceof Error ? err.message : dict.admin.takedownUpdateError);
     } finally {
       setBusyActionId(null);
     }
@@ -370,19 +391,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
     e.preventDefault();
     setSavingCustomStat(true);
     try {
-      const created = await addAdminCustomStat({
-        label: newStatLabel,
-        value: newStatValue,
-        note: newStatNote,
-      });
+      const created = await addAdminCustomStat(
+        {
+          label: newStatLabel,
+          value: newStatValue,
+          note: newStatNote,
+        },
+        lang
+      );
       setCustomStats((prev) => [created, ...prev]);
       setNewStatLabel('');
       setNewStatValue('');
       setNewStatNote('');
       setShowAddStatForm(false);
-      onNotify('Custom stat card added to your admin ledger.');
+      onNotify(dict.admin.customStatAddedToast);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Could not save custom stat.');
+      onNotify(err instanceof Error ? err.message : dict.admin.customStatSaveError);
     } finally {
       setSavingCustomStat(false);
     }
@@ -391,7 +415,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
   const handleDeleteCustomStat = async (id: string) => {
     await deleteAdminCustomStat(id);
     setCustomStats((prev) => prev.filter((s) => s.id !== id));
-    onNotify('Custom stat card removed.');
+    onNotify(dict.admin.customStatRemovedToast);
   };
 
   const filteredPosts = useMemo(() => {
@@ -451,7 +475,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               disabled={loadingData}
               className="min-h-[44px] px-3.5 py-2 border-2 border-ink dark:border-paper/80 bg-paper-warm dark:bg-paper-dark-raised rounded-[4px] font-signage text-xs uppercase hover:bg-danfo hover:text-ink transition-colors"
             >
-              {loadingData ? 'Refreshing...' : 'Refresh Stats'}
+              {loadingData ? dict.admin.refreshingBtn : dict.admin.refreshBtn}
             </button>
             <button
               type="button"
@@ -527,21 +551,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
           {/* Header Banner */}
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="font-signage text-xs uppercase tracking-widest text-nigeria-green dark:text-danfo">
-                NO GO AREA X · COMMAND LEDGER
+              <p className="font-signage text-xs uppercase tracking-widest text-nigeria-green dark:text-danfo inline-flex items-center gap-1.5">
+                <NoGoAreaMark iconSize={18} />
+                <span>· {dict.admin.commandLedger}</span>
               </p>
               <h1 className="font-signage text-2xl sm:text-3xl mt-0.5">{dict.admin.title}</h1>
               <p className="text-xs text-ink-muted dark:text-ink-dark-muted mt-1">
-                Signed in as <strong className="text-ink dark:text-paper">{adminEmail}</strong>
+                {dict.admin.signedInAs}{' '}
+                <strong className="text-ink dark:text-paper">{adminEmail}</strong>
               </p>
             </div>
 
             {/* Primary Tabs */}
-            <div className="inline-flex flex-wrap border-2 border-ink dark:border-paper/80 rounded-[4px] overflow-hidden">
+            <div className="grid grid-cols-1 sm:inline-flex border-2 border-ink dark:border-paper/80 rounded-[4px] overflow-hidden w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setTab('overview')}
-                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase cursor-pointer text-left sm:text-center ${
                   tab === 'overview'
                     ? 'bg-nigeria-green text-paper'
                     : 'bg-paper dark:bg-paper-dark hover:bg-danfo/30'
@@ -552,18 +578,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <button
                 type="button"
                 onClick={() => setTab('takedowns')}
-                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase border-l-2 border-ink dark:border-paper/80 cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase border-t-2 sm:border-t-0 sm:border-l-2 border-ink dark:border-paper/80 cursor-pointer text-left sm:text-center ${
                   tab === 'takedowns'
                     ? 'bg-warning-red text-paper'
                     : 'bg-paper dark:bg-paper-dark hover:bg-danfo/30'
                 }`}
               >
-                {dict.admin.takedownsTab} ({openTakedownsCount} open)
+                {dict.admin.takedownsTab} (
+                {formatTemplate(dict.admin.openCountLabel, { count: openTakedownsCount })})
               </button>
               <button
                 type="button"
                 onClick={() => setTab('posts')}
-                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase border-l-2 border-ink dark:border-paper/80 cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 font-signage text-xs uppercase border-t-2 sm:border-t-0 sm:border-l-2 border-ink dark:border-paper/80 cursor-pointer text-left sm:text-center ${
                   tab === 'posts'
                     ? 'bg-nigeria-green text-paper'
                     : 'bg-paper dark:bg-paper-dark hover:bg-danfo/30'
@@ -584,10 +611,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               {isSupabaseConfigured && !stats.rpc_available && (
                 <div className="border-2 border-ink bg-danfo/35 dark:bg-danfo/20 p-4 rounded-[4px] space-y-1.5">
                   <p className="font-signage text-xs uppercase text-ink dark:text-paper">
-                    Enable Full Cross-Device Visitor &amp; Auth User Stats
+                    {dict.admin.migrationTitle}
                   </p>
                   <p className="text-xs text-ink/90 dark:text-paper/90">
-                    Run <code className="font-mono font-bold">supabase/migrations/002_admin_stats_and_takedown_tools.sql</code> in your Supabase SQL Editor to count visitors across all devices and read total registered anonymous users from <code className="font-mono">auth.users</code>. Currently showing live Postgres post/comment totals + this browser&apos;s visitor log.
+                    {dict.admin.migrationBody}
                   </p>
                 </div>
               )}
@@ -596,49 +623,60 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="card-notice p-4 border-t-4 border-t-nigeria-green">
                   <p className="font-signage text-[11px] uppercase tracking-wider text-ink-muted dark:text-ink-dark-muted">
-                    Total Visitors
+                    {dict.admin.kpiTotalVisitors}
                   </p>
                   <p className="font-signage text-3xl sm:text-4xl tabular-nums mt-1 text-nigeria-green dark:text-danfo">
                     {stats.total_visitors.toLocaleString('en-NG')}
                   </p>
                   <p className="text-xs font-semibold text-ink-muted dark:text-ink-dark-muted mt-1.5 tabular-nums">
-                    {stats.total_page_views.toLocaleString('en-NG')} total page views · Zero PII
+                    {formatTemplate(dict.admin.kpiTotalPageViewsSub, {
+                      views: stats.total_page_views.toLocaleString('en-NG'),
+                    })}
                   </p>
                 </div>
 
                 <div className="card-notice p-4 border-t-4 border-t-danfo">
                   <p className="font-signage text-[11px] uppercase tracking-wider text-ink-muted dark:text-ink-dark-muted">
-                    Daily Visitors (Today)
+                    {dict.admin.kpiDailyVisitors}
                   </p>
                   <p className="font-signage text-3xl sm:text-4xl tabular-nums mt-1 text-ink dark:text-paper">
                     {stats.today_visitors.toLocaleString('en-NG')}
                   </p>
                   <p className="text-xs font-semibold mt-1.5 tabular-nums text-ink-muted dark:text-ink-dark-muted">
-                    {visitorDelta >= 0 ? `+${visitorDelta}` : visitorDelta} vs yesterday ({stats.yesterday_visitors})
+                    {formatTemplate(dict.admin.kpiVsYesterday, {
+                      delta: visitorDelta >= 0 ? `+${visitorDelta}` : visitorDelta,
+                      count: stats.yesterday_visitors,
+                    })}
                   </p>
                 </div>
 
                 <div className="card-notice p-4 border-t-4 border-t-ink dark:border-t-paper">
                   <p className="font-signage text-[11px] uppercase tracking-wider text-ink-muted dark:text-ink-dark-muted">
-                    Total Users
+                    {dict.admin.kpiTotalUsers}
                   </p>
                   <p className="font-signage text-3xl sm:text-4xl tabular-nums mt-1 text-ink dark:text-paper">
                     {stats.total_users.toLocaleString('en-NG')}
                   </p>
                   <p className="text-xs font-semibold text-ink-muted dark:text-ink-dark-muted mt-1.5 tabular-nums">
-                    {stats.user_post_counts.length} active posting users
+                    {formatTemplate(dict.admin.kpiActivePostingUsers, {
+                      count: stats.user_post_counts.length,
+                    })}
                   </p>
                 </div>
 
                 <div className="card-notice p-4 border-t-4 border-t-warning-red">
                   <p className="font-signage text-[11px] uppercase tracking-wider text-ink-muted dark:text-ink-dark-muted">
-                    Total Posts So Far
+                    {dict.admin.kpiTotalPosts}
                   </p>
                   <p className="font-signage text-3xl sm:text-4xl tabular-nums mt-1 text-warning-red">
                     {stats.total_posts.toLocaleString('en-NG')}
                   </p>
                   <p className="text-xs font-semibold text-ink-muted dark:text-ink-dark-muted mt-1.5 tabular-nums">
-                    {stats.published_posts} live · {stats.hidden_posts} hidden · +{stats.posts_today} today
+                    {formatTemplate(dict.admin.kpiPostsBreakdownSub, {
+                      live: stats.published_posts,
+                      hidden: stats.hidden_posts,
+                      today: stats.posts_today,
+                    })}
                   </p>
                 </div>
               </div>
@@ -647,53 +685,55 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <div className="card-notice p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-signage text-lg">Daily Visitors (Last 14 Days — WAT)</h2>
+                    <h2 className="font-signage text-lg">{dict.admin.dailyChartTitle}</h2>
                     <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
-                      Privacy-safe daily unique visits (no IPs or device fingerprints stored).
+                      {dict.admin.dailyChartSub}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-bold">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-3 h-3 bg-nigeria-green border border-ink inline-block" />
-                      Past Days
+                      {dict.admin.pastDays}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-3 h-3 bg-danfo border border-ink inline-block" />
-                      Today
+                      {dict.admin.todayLabel}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-7 sm:grid-cols-14 gap-1.5 sm:gap-2 items-end h-44 pt-6 border-b-2 border-ink dark:border-paper/70 pb-2">
-                  {stats.daily_visits.map((day, idx) => {
-                    const isToday = idx === stats.daily_visits.length - 1;
-                    const heightPct = Math.max(
-                      day.unique_visitors > 0 ? 12 : 3,
-                      Math.round((day.unique_visitors / maxDailyVisitors) * 100)
-                    );
-                    return (
-                      <div
-                        key={day.visit_date}
-                        title={`${day.visit_date}: ${day.unique_visitors} unique visitors, ${day.page_views} views`}
-                        className="flex flex-col items-center justify-end h-full gap-1"
-                      >
-                        <span className="text-[10px] font-bold tabular-nums text-ink dark:text-paper">
-                          {day.unique_visitors}
-                        </span>
-                        <div className="w-full flex-1 flex items-end">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className={`w-full border-2 border-ink dark:border-paper/80 rounded-t-[2px] transition-all ${
-                              isToday ? 'bg-danfo' : 'bg-nigeria-green'
-                            }`}
-                          />
+                <div className="overflow-x-auto pb-1">
+                  <div className="min-w-[560px] grid grid-cols-14 gap-2 items-end h-44 pt-6 border-b-2 border-ink dark:border-paper/70 pb-2">
+                    {stats.daily_visits.map((day, idx) => {
+                      const isToday = idx === stats.daily_visits.length - 1;
+                      const heightPct = Math.max(
+                        day.unique_visitors > 0 ? 12 : 3,
+                        Math.round((day.unique_visitors / maxDailyVisitors) * 100)
+                      );
+                      return (
+                        <div
+                          key={day.visit_date}
+                          title={`${day.visit_date}: ${day.unique_visitors} / ${day.page_views}`}
+                          className="flex flex-col items-center justify-end h-full gap-1"
+                        >
+                          <span className="text-[10px] font-bold tabular-nums text-ink dark:text-paper">
+                            {day.unique_visitors}
+                          </span>
+                          <div className="w-full flex-1 flex items-end">
+                            <div
+                              style={{ height: `${heightPct}%` }}
+                              className={`w-full border-2 border-ink dark:border-paper/80 rounded-t-[2px] transition-all ${
+                                isToday ? 'bg-danfo' : 'bg-nigeria-green'
+                              }`}
+                            />
+                          </div>
+                          <span className="text-[9px] sm:text-[10px] font-semibold text-ink-muted dark:text-ink-dark-muted whitespace-nowrap">
+                            {formatShortDay(day.visit_date).replace(' ', '\u00A0')}
+                          </span>
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-semibold text-ink-muted dark:text-ink-dark-muted whitespace-nowrap">
-                          {formatShortDay(day.visit_date).replace(' ', '\u00A0')}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -701,29 +741,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Engagement & Moderation Pulse */}
                 <div className="card-notice p-5 space-y-3">
-                  <h2 className="font-signage text-base uppercase">Board Pulse &amp; Safety</h2>
+                  <h2 className="font-signage text-base uppercase">{dict.admin.boardPulseTitle}</h2>
                   <dl className="divide-y divide-ink/15 dark:divide-paper/15 text-sm">
                     <div className="py-2 flex items-center justify-between">
                       <dt className="inline-flex items-center gap-2 font-semibold">
-                        <ThumbUpIcon size={16} /> Total Reactions
+                        <ThumbUpIcon size={16} /> {dict.admin.totalReactions}
                       </dt>
                       <dd className="font-signage tabular-nums">{stats.total_reactions}</dd>
                     </div>
                     <div className="py-2 flex items-center justify-between">
                       <dt className="inline-flex items-center gap-2 font-semibold">
-                        <CommentIcon size={16} /> Total Comments
+                        <CommentIcon size={16} /> {dict.admin.totalComments}
                       </dt>
                       <dd className="font-signage tabular-nums">{stats.total_comments}</dd>
                     </div>
                     <div className="py-2 flex items-center justify-between">
                       <dt className="inline-flex items-center gap-2 font-semibold">
-                        <ReportIcon size={16} /> Community Reports
+                        <ReportIcon size={16} /> {dict.admin.communityReports}
                       </dt>
                       <dd className="font-signage tabular-nums text-warning-red">{stats.total_reports}</dd>
                     </div>
                     <div className="py-2 flex items-center justify-between">
                       <dt className="inline-flex items-center gap-2 font-semibold">
-                        <MicIcon size={16} /> Voice vs Text Posts
+                        <MicIcon size={16} /> {dict.admin.voiceVsText}
                       </dt>
                       <dd className="font-signage tabular-nums">
                         {stats.voice_posts_count} / {stats.text_posts_count}
@@ -731,11 +771,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                     </div>
                     <div className="py-2 flex items-center justify-between">
                       <dt className="inline-flex items-center gap-2 font-semibold">
-                        <ShieldAnonIcon size={16} /> Comot Requests
+                        <ShieldAnonIcon size={16} /> {dict.admin.comotRequestsLabel}
                       </dt>
                       <dd className="font-signage tabular-nums">
-                        <span className="text-warning-red">{stats.open_takedowns} open</span> ·{' '}
-                        {stats.resolved_takedowns} done
+                        <span className="text-warning-red">
+                          {formatTemplate(dict.admin.openLabel, { count: stats.open_takedowns })}
+                        </span>{' '}
+                        · {formatTemplate(dict.admin.doneLabel, { count: stats.resolved_takedowns })}
                       </dd>
                     </div>
                   </dl>
@@ -743,14 +785,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
 
                 {/* Salary Abuse Breakdown */}
                 <div className="card-notice p-5 space-y-3">
-                  <h2 className="font-signage text-base uppercase">Salary Abuse Breakdown</h2>
+                  <h2 className="font-signage text-base uppercase">
+                    {dict.admin.salaryBreakdownTitle}
+                  </h2>
                   <div className="space-y-3">
                     {(
                       [
-                        { key: 'not_paid', label: 'NO PAY (Owed Wages)', color: 'bg-warning-red' },
-                        { key: 'paid_late', label: 'PAID LATE', color: 'bg-danfo' },
-                        { key: 'paid_less', label: 'PAID LESS THAN AGREED', color: 'bg-ink dark:bg-paper/80' },
-                        { key: 'paid', label: 'PAID (Environment/Safety)', color: 'bg-nigeria-green' },
+                        { key: 'not_paid', label: dict.admin.salaryNotPaidLabel, color: 'bg-warning-red' },
+                        { key: 'paid_late', label: dict.admin.salaryPaidLateLabel, color: 'bg-danfo' },
+                        { key: 'paid_less', label: dict.admin.salaryPaidLessLabel, color: 'bg-ink dark:bg-paper/80' },
+                        { key: 'paid', label: dict.admin.salaryPaidLabel, color: 'bg-nigeria-green' },
                       ] as Array<{ key: SalaryStatus; label: string; color: string }>
                     ).map((row) => {
                       const count = stats.salary_breakdown[row.key] ?? 0;
@@ -774,9 +818,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
 
                 {/* Top States */}
                 <div className="card-notice p-5 space-y-3">
-                  <h2 className="font-signage text-base uppercase">Top Reported States</h2>
+                  <h2 className="font-signage text-base uppercase">{dict.admin.topStatesTitle}</h2>
                   {stats.top_states.length === 0 ? (
-                    <p className="text-xs text-ink-muted dark:text-ink-dark-muted">No state data yet.</p>
+                    <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
+                      {dict.admin.noStateData}
+                    </p>
                   ) : (
                     <div className="space-y-2.5">
                       {stats.top_states.map((st, idx) => {
@@ -788,7 +834,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               <span>
                                 {idx + 1}. {st.state}
                               </span>
-                              <span className="tabular-nums">{st.count} posts</span>
+                              <span className="tabular-nums">
+                                {formatTemplate(dict.admin.postsCountLabel, { count: st.count })}
+                              </span>
                             </div>
                             <div className="h-2.5 w-full border border-ink dark:border-paper/60 bg-paper-warm dark:bg-paper-dark-raised rounded-[2px] overflow-hidden">
                               <div className="h-full bg-nigeria-green" style={{ width: `${pct}%` }} />
@@ -805,28 +853,33 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <div className="card-notice p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-signage text-lg">Users Total Post Count So Far</h2>
+                    <h2 className="font-signage text-lg">{dict.admin.usersPostCountTitle}</h2>
                     <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
-                      Anonymous per-device sessions ranked by total notices pinned (zero real identities).
+                      {dict.admin.usersPostCountSub}
                     </p>
                   </div>
                   <span className="font-mono text-xs font-bold border border-ink/40 dark:border-paper/40 px-2.5 py-1 rounded-[3px]">
-                    {stats.total_users} total users · {stats.total_posts} total posts
+                    {formatTemplate(dict.admin.usersPostsTotalsBadge, {
+                      users: stats.total_users,
+                      posts: stats.total_posts,
+                    })}
                   </span>
                 </div>
 
                 {stats.user_post_counts.length === 0 ? (
-                  <p className="text-sm text-ink-muted dark:text-ink-dark-muted">No user posts recorded yet.</p>
+                  <p className="text-sm text-ink-muted dark:text-ink-dark-muted">
+                    {dict.admin.noUserPostsYet}
+                  </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs sm:text-sm">
                       <thead>
                         <tr className="border-b-2 border-ink dark:border-paper/70 font-signage uppercase text-[11px]">
-                          <th className="py-2 pr-3">Latest Nickname</th>
-                          <th className="py-2 pr-3">Anon User ID</th>
-                          <th className="py-2 pr-3 text-right">Total Posts</th>
-                          <th className="py-2 pr-3">Last Posted</th>
-                          <th className="py-2 text-right">Action</th>
+                          <th className="py-2 pr-3">{dict.admin.colNickname}</th>
+                          <th className="py-2 pr-3">{dict.admin.colAnonId}</th>
+                          <th className="py-2 pr-3 text-right">{dict.admin.colTotalPosts}</th>
+                          <th className="py-2 pr-3">{dict.admin.colLastPosted}</th>
+                          <th className="py-2 text-right">{dict.admin.colAction}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-ink/15 dark:divide-paper/15">
@@ -840,7 +893,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               {u.post_count}
                             </td>
                             <td className="py-2.5 pr-3 tabular-nums text-ink-muted dark:text-ink-dark-muted">
-                              {formatRelativeTime(u.latest_post_at)}
+                              {formatRelativeTime(u.latest_post_at, lang)}
                             </td>
                             <td className="py-2.5 text-right">
                               <button
@@ -852,7 +905,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                 }}
                                 className="px-2.5 py-1 border-2 border-ink dark:border-paper/80 rounded-[3px] font-signage text-[10px] uppercase hover:bg-danfo hover:text-ink transition-colors"
                               >
-                                View Posts
+                                {dict.admin.viewPostsBtn}
                               </button>
                             </td>
                           </tr>
@@ -867,9 +920,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               <div className="card-notice p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-signage text-lg">Extra &amp; Custom Admin Stats</h2>
+                    <h2 className="font-signage text-lg">{dict.admin.extraStatsTitle}</h2>
                     <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
-                      Pin additional live metrics below or add your own custom operational stat cards.
+                      {dict.admin.extraStatsSub}
                     </p>
                   </div>
                   <button
@@ -877,7 +930,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                     onClick={() => setShowAddStatForm((v) => !v)}
                     className="min-h-[40px] px-3.5 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink font-signage text-xs uppercase cursor-pointer"
                   >
-                    {showAddStatForm ? 'Close Form' : '+ Add Custom Stat'}
+                    {showAddStatForm ? dict.admin.closeFormBtn : dict.admin.addCustomStatBtn}
                   </button>
                 </div>
 
@@ -885,6 +938,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                 <div className="flex flex-wrap gap-2">
                   {EXTRA_METRIC_DEFINITIONS.map((def) => {
                     const active = pinnedExtras.includes(def.key);
+                    const computed = def.compute(stats, dict);
                     return (
                       <button
                         key={def.key}
@@ -897,7 +951,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                         }`}
                       >
                         {active ? '✓ ' : '+ '}
-                        {def.label}
+                        {computed.label}
                       </button>
                     );
                   })}
@@ -912,7 +966,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                     <input
                       type="text"
                       required
-                      placeholder="Stat label (e.g. Legal Referrals)"
+                      placeholder={dict.admin.customLabelPlaceholder}
                       value={newStatLabel}
                       onChange={(e) => setNewStatLabel(e.target.value)}
                       className="min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark text-sm"
@@ -920,7 +974,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                     <input
                       type="text"
                       required
-                      placeholder="Value (e.g. 14 or 85%)"
+                      placeholder={dict.admin.customValuePlaceholder}
                       value={newStatValue}
                       onChange={(e) => setNewStatValue(e.target.value)}
                       className="min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark text-sm font-bold"
@@ -928,7 +982,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="Short note (optional)"
+                        placeholder={dict.admin.customNotePlaceholder}
                         value={newStatNote}
                         onChange={(e) => setNewStatNote(e.target.value)}
                         className="flex-1 min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark text-sm"
@@ -938,7 +992,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                         disabled={savingCustomStat}
                         className="min-h-[44px] px-4 border-2 border-ink bg-nigeria-green text-paper rounded-[4px] font-signage text-xs uppercase shrink-0"
                       >
-                        {savingCustomStat ? '...' : 'Save'}
+                        {savingCustomStat ? '...' : dict.admin.saveBtn}
                       </button>
                     </div>
                   </form>
@@ -947,14 +1001,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                 {/* Pinned Live Extra Metrics + Custom Admin Cards Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {EXTRA_METRIC_DEFINITIONS.filter((d) => pinnedExtras.includes(d.key)).map((def) => {
-                    const computed = def.compute(stats);
+                    const computed = def.compute(stats, dict);
                     return (
                       <div
                         key={def.key}
                         className="border-2 border-ink dark:border-paper/75 bg-paper-warm dark:bg-paper-dark-raised p-3.5 rounded-[4px] space-y-1"
                       >
                         <p className="font-signage text-[11px] uppercase text-ink-muted dark:text-ink-dark-muted">
-                          {def.label}
+                          {computed.label}
                         </p>
                         <p className="font-signage text-2xl tabular-nums text-ink dark:text-paper">
                           {computed.value}
@@ -974,7 +1028,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                       <button
                         type="button"
                         onClick={() => handleDeleteCustomStat(cs.id)}
-                        aria-label={`Remove ${cs.label}`}
+                        aria-label={formatTemplate(dict.admin.removeStatAria, { label: cs.label })}
                         className="absolute top-2 right-2 p-1 text-ink-muted hover:text-warning-red cursor-pointer"
                       >
                         <CloseIcon size={14} />
@@ -1002,24 +1056,30 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-ink-muted dark:text-ink-dark-muted">
-                  Review full request details from the Comot Post form and hide or permanently commot the matched post.
+                  {dict.admin.takedownsIntro}
                 </p>
 
                 <div className="inline-flex border-2 border-ink dark:border-paper/80 rounded-[4px] overflow-hidden">
-                  {(['open', 'all', 'resolved'] as TakedownFilter[]).map((f, idx) => (
+                  {(
+                    [
+                      { key: 'open', label: dict.admin.filterOpen },
+                      { key: 'all', label: dict.admin.filterAll },
+                      { key: 'resolved', label: dict.admin.filterResolved },
+                    ] as Array<{ key: TakedownFilter; label: string }>
+                  ).map((item, idx) => (
                     <button
-                      key={f}
+                      key={item.key}
                       type="button"
-                      onClick={() => setTakedownFilter(f)}
+                      onClick={() => setTakedownFilter(item.key)}
                       className={`min-h-[40px] px-3.5 py-1.5 font-signage text-xs uppercase ${
                         idx > 0 ? 'border-l-2 border-ink dark:border-paper/80' : ''
                       } ${
-                        takedownFilter === f
+                        takedownFilter === item.key
                           ? 'bg-ink text-danfo'
                           : 'bg-paper dark:bg-paper-dark'
                       }`}
                     >
-                      {f}
+                      {item.label}
                     </button>
                   ))}
                 </div>
@@ -1061,15 +1121,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               </span>
                             </div>
 
-                            <p className="text-sm font-bold">
-                              Requester: {req.requester_name}{' '}
-                              <span className="font-normal text-ink-muted dark:text-ink-dark-muted">
+                            <p className="text-sm font-bold break-words">
+                              {dict.admin.requesterLabel}: {req.requester_name}{' '}
+                              <span className="font-normal text-ink-muted dark:text-ink-dark-muted break-all">
                                 ({req.contact_email})
                               </span>
                             </p>
 
-                            <p className="text-xs font-mono font-bold text-nigeria-green dark:text-danfo">
-                              Post Reference Submitted: {req.post_reference || 'Not specified'}
+                            <p className="text-xs font-mono font-bold text-nigeria-green dark:text-danfo break-all">
+                              {dict.admin.postRefSubmitted}:{' '}
+                              {req.post_reference || dict.admin.notSpecified}
                             </p>
                           </div>
                         </div>
@@ -1077,7 +1138,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                         {/* Reason From Comot Post Form */}
                         <div className="border-2 border-ink/25 dark:border-paper/25 bg-paper-warm dark:bg-paper-dark-raised p-3.5 rounded-[4px] space-y-1">
                           <p className="font-signage text-[11px] uppercase text-ink-muted dark:text-ink-dark-muted">
-                            Reason Submitted for Removal
+                            {dict.admin.reasonSubmittedTitle}
                           </p>
                           <p className="text-sm whitespace-pre-wrap leading-relaxed">{req.reason}</p>
                         </div>
@@ -1089,7 +1150,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                                   <span className="font-mono px-2 py-0.5 bg-ink text-danfo rounded-[2px]">
-                                    MATCHED POST #{formatShortPostId(matchedPost.id)}
+                                    {formatTemplate(dict.admin.matchedPostPrefix, {
+                                      id: formatShortPostId(matchedPost.id),
+                                    })}
                                   </span>
                                   <span
                                     className={
@@ -1104,23 +1167,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                     · {matchedPost.state}, {matchedPost.lga}
                                   </span>
                                   <span>
-                                    · Author: {matchedPost.nickname} (
-                                    {authorPostCountMap.get(matchedPost.author_uid) ?? 1} posts total)
+                                    · {dict.admin.authorLabel}: {matchedPost.nickname} (
+                                    {formatTemplate(dict.admin.postsTotalLabel, {
+                                      count: authorPostCountMap.get(matchedPost.author_uid) ?? 1,
+                                    })}
+                                    )
                                   </span>
                                 </div>
                                 <h3 className="font-signage text-base sm:text-lg">
                                   {matchedPost.company_name || matchedPost.location_address}
                                 </h3>
                                 <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
-                                  {matchedPost.location_address} · Role: {matchedPost.job_role} ·
-                                  Reports: {matchedPost.reports_count}
+                                  {matchedPost.location_address} · {dict.admin.roleLabel}:{' '}
+                                  {matchedPost.job_role} · {dict.admin.reportsLabel}:{' '}
+                                  {matchedPost.reports_count}
                                 </p>
                               </div>
                               <SalaryStamp status={matchedPost.salary_status} lang={lang} size="sm" />
                             </div>
 
                             <p className="text-sm text-ink/90 dark:text-paper/90">
-                              {matchedPost.story_text || '[Disguised Voice Note Attachment]'}
+                              {matchedPost.story_text || dict.admin.voiceAttachmentBracket}
                             </p>
 
                             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -1144,14 +1211,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                     className="min-h-[44px] px-4 py-2 border-2 border-warning-red bg-warning-red text-paper rounded-[4px] font-signage text-xs uppercase inline-flex items-center gap-1.5 cursor-pointer"
                                   >
                                     <TrashIcon size={16} />
-                                    <span>Confirm Permanent Comot</span>
+                                    <span>{dict.admin.confirmPermanentCommotBtn}</span>
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
                                     className="min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-xs font-bold"
                                   >
-                                    Cancel
+                                    {dict.admin.cancelBtn}
                                   </button>
                                 </div>
                               ) : (
@@ -1170,7 +1237,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-ink/35 dark:border-paper/35 p-3 rounded-[4px] text-xs">
                             <span className="text-ink-muted dark:text-ink-dark-muted">
-                              No active post automatically matched this reference (it may already be commoted or needs manual search).
+                              {dict.admin.noAutoMatchHint}
                             </span>
                             {req.post_reference && (
                               <button
@@ -1182,7 +1249,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                 }}
                                 className="px-3 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[3px] font-signage text-[11px] uppercase bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink"
                               >
-                                Search in Posts Tab
+                                {dict.admin.searchInPostsBtn}
                               </button>
                             )}
                           </div>
@@ -1198,7 +1265,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                 onClick={() => handleUpdateTakedown(req.id, 'reviewed')}
                                 className="min-h-[40px] px-3.5 py-1.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs uppercase"
                               >
-                                Mark Reviewed
+                                {dict.admin.markReviewedBtn}
                               </button>
                             )}
                             <button
@@ -1231,17 +1298,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                   type="search"
                   value={postSearch}
                   onChange={(e) => setPostSearch(e.target.value)}
-                  placeholder="Search by Post ID (#A1B2C3D4 or full UUID), company, state, or nickname..."
+                  placeholder={dict.admin.postsSearchPlaceholder}
                   className="flex-1 min-h-[44px] px-3.5 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-sm"
                 />
 
                 <div className="inline-flex flex-wrap border-2 border-ink dark:border-paper/80 rounded-[4px] overflow-hidden shrink-0">
                   {(
                     [
-                      { key: 'all', label: 'All' },
-                      { key: 'published', label: 'Live' },
-                      { key: 'hidden', label: 'Hidden' },
-                      { key: 'flagged', label: 'Flagged' },
+                      { key: 'all', label: dict.admin.postsFilterAll },
+                      { key: 'published', label: dict.admin.postsFilterLive },
+                      { key: 'hidden', label: dict.admin.postsFilterHidden },
+                      { key: 'flagged', label: dict.admin.postsFilterFlagged },
                     ] as Array<{ key: PostFilter; label: string }>
                   ).map((item, idx) => (
                     <button
@@ -1264,7 +1331,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
 
               {filteredPosts.length === 0 ? (
                 <div className="card-notice p-6 text-sm text-ink-muted dark:text-ink-dark-muted">
-                  No posts matched your search or filter.
+                  {dict.admin.noPostsMatched}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1281,7 +1348,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               <button
                                 type="button"
                                 onClick={() => handleCopyId(post.id)}
-                                title="Click to copy full Post ID"
+                                title={dict.feed.copyFullId}
                                 className="font-mono px-2 py-0.5 border border-ink dark:border-paper/70 bg-paper-warm dark:bg-paper-dark-raised rounded-[3px] hover:bg-danfo hover:text-ink cursor-pointer"
                               >
                                 ID #{formatShortPostId(post.id)}
@@ -1295,12 +1362,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               >
                                 {post.status}
                               </span>
-                              <span>· Reports: {post.reports_count}</span>
+                              <span>
+                                · {dict.admin.reportsLabel}: {post.reports_count}
+                              </span>
                               <span>
                                 · {post.state}, {post.lga}
                               </span>
                               <span className="text-ink-muted dark:text-ink-dark-muted">
-                                · {formatRelativeTime(post.created_at)}
+                                · {formatRelativeTime(post.created_at, lang)}
                               </span>
                             </div>
 
@@ -1308,16 +1377,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               {post.company_name || post.location_address}
                             </h2>
                             <p className="text-xs font-semibold text-ink-muted dark:text-ink-dark-muted">
-                              {post.job_role} · Posted by{' '}
+                              {post.job_role} · {dict.admin.postedByLabel}{' '}
                               <strong className="text-ink dark:text-paper">{post.nickname}</strong> (
-                              {authorTotal} {authorTotal === 1 ? 'post' : 'posts'} total)
+                              {authorTotal}{' '}
+                              {authorTotal === 1
+                                ? dict.admin.postSingular
+                                : dict.admin.postPlural}{' '}
+                              {dict.admin.totalWord})
                             </p>
                           </div>
                           <SalaryStamp status={post.salary_status} lang={lang} size="sm" />
                         </div>
 
                         <p className="text-sm text-ink/90 dark:text-paper/90 whitespace-pre-wrap">
-                          {post.story_text || '[Disguised voice note attachment]'}
+                          {post.story_text || dict.admin.voiceAttachmentBracket}
                         </p>
 
                         <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-ink/15 dark:border-paper/15">
@@ -1350,14 +1423,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                                 className="min-h-[44px] px-4 py-2 border-2 border-warning-red bg-warning-red text-paper rounded-[4px] font-signage text-xs uppercase inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 <TrashIcon size={16} />
-                                <span>Confirm Comot Forever</span>
+                                <span>{dict.admin.confirmComotForeverBtn}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="min-h-[44px] px-3 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-xs font-bold"
                               >
-                                Cancel
+                                {dict.admin.cancelBtn}
                               </button>
                             </div>
                           ) : (

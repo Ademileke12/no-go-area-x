@@ -7,7 +7,7 @@ import { LanguageGate } from './components/LanguageGate.tsx';
 import { NicknameGate } from './components/NicknameGate.tsx';
 import { OfflineBanner, PWAInstallButton } from './components/PWAControls.tsx';
 import { NigerianDivider } from './components/patterns/NigerianPatterns.tsx';
-import { MoonIcon, SunIcon } from './components/icons/CustomIcons.tsx';
+import { MoonIcon, NoGoAreaMark, SunIcon } from './components/icons/CustomIcons.tsx';
 
 const Feed = lazy(() => import('./components/Feed.tsx').then((m) => ({ default: m.Feed })));
 const PostWizard = lazy(() =>
@@ -70,11 +70,15 @@ export default function App() {
 
   const dict = getDictionary(lang);
 
-  // Sync dark mode class on <html>
+  // Sync dark mode class and document lang on <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
     localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light');
   }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'pcm' ? 'pcm' : 'en';
+  }, [lang]);
 
   // Establish per-device anonymous session UID (no PII) & increment aggregate daily visit count
   useEffect(() => {
@@ -190,21 +194,21 @@ export default function App() {
     <div className="min-h-dvh flex flex-col paper-board-bg text-ink dark:text-paper">
       <OfflineBanner lang={lang} />
 
-      {/* Clean Single-Row 3-Zone Top Bar */}
+      {/* Clean Single-Row 3-Zone Top Bar + Mobile Quick Nav */}
       <header className="sticky top-0 z-30 bg-paper dark:bg-ink border-b-2 border-ink dark:border-paper/80">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate('landing')}
-            className="font-signage text-lg sm:text-xl tracking-tight text-nigeria-green dark:text-danfo whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-signage text-sm sm:text-xl tracking-tight text-nigeria-green dark:text-danfo whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6"
           >
-            NO GO AREA X
+            <NoGoAreaMark iconSize={24} />
           </button>
 
           {/* Zone 2: Concise Single-Line Navigation Links */}
           <nav
-            aria-label="Primary navigation"
+            aria-label={dict.nav.primaryNavAria}
             className="hidden md:flex items-center gap-6 text-sm font-bold"
           >
             <button
@@ -247,11 +251,11 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Primary Action + Compact Utility Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
-              aria-label={darkMode ? 'Switch to light paper theme' : 'Switch to dark ink theme'}
+              aria-label={darkMode ? dict.nav.toggleThemeLight : dict.nav.toggleThemeDark}
               className="min-h-[40px] min-w-[40px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink transition-colors"
             >
               {darkMode ? <SunIcon size={18} /> : <MoonIcon size={18} />}
@@ -262,12 +266,56 @@ export default function App() {
             <button
               type="button"
               onClick={handleStartWizard}
-              className="min-h-[40px] px-3.5 py-1.5 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
+              className="min-h-[40px] px-2.5 sm:px-3.5 py-1.5 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
             >
               {dict.nav.post}
             </button>
           </div>
         </div>
+
+        {/* Mobile Quick Navigation Strip */}
+        <nav
+          aria-label={dict.nav.primaryNavAria}
+          className="md:hidden border-t border-ink/15 dark:border-paper/15 bg-paper-warm/70 dark:bg-paper-dark px-3 py-1 flex items-center justify-between gap-4 overflow-x-auto text-xs font-bold"
+        >
+          <button
+            type="button"
+            onClick={() => navigate('feed')}
+            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
+              route === 'feed' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+            }`}
+          >
+            {dict.nav.feed}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('language')}
+            className="min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {dict.nav.switchLang}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('terms')}
+            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
+              route === 'terms' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+            }`}
+          >
+            {dict.nav.terms}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTakedownPostRef('');
+              navigate('takedown');
+            }}
+            className={`min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
+              route === 'takedown' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+            }`}
+          >
+            {dict.nav.takedown}
+          </button>
+        </nav>
       </header>
 
       {/* Main View */}
@@ -327,7 +375,7 @@ export default function App() {
               onCancel={() => navigate('feed')}
               onPublished={(created) => {
                 setSelectedPost(created);
-                notify('Your warning is now pinned to the public notice board.');
+                notify(dict.wizard.publishedToast);
                 navigate('post', created.id);
               }}
             />
@@ -379,8 +427,9 @@ export default function App() {
           </p>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-ink/15 dark:border-paper/15 text-xs font-bold">
-            <span className="font-signage text-nigeria-green dark:text-danfo">
-              NO GO AREA X · {dict.brand.tagline}
+            <span className="font-signage text-nigeria-green dark:text-danfo inline-flex flex-wrap items-center gap-1.5">
+              <NoGoAreaMark iconSize={18} />
+              <span>· {dict.brand.tagline}</span>
             </span>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -396,7 +445,7 @@ export default function App() {
                 onClick={() => navigate('language')}
                 className="hover:underline"
               >
-                {lang === 'en' ? 'Pidgin / English' : 'English / Pidgin'}
+                {dict.nav.langSwitchPair}
               </button>
               <button
                 type="button"

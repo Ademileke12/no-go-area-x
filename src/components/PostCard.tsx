@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import type { Language, Post } from '../types/index.ts';
-import { getDictionary } from '../i18n/index.ts';
+import { formatTemplate, getDictionary } from '../i18n/index.ts';
 import {
   formatRemainingEditWindow,
   formatShortPostId,
@@ -30,15 +30,16 @@ interface PostCardProps {
   onShare: (post: Post) => void;
 }
 
-export function formatRelativeTime(iso: string): string {
+export function formatRelativeTime(iso: string, lang: Language = 'en'): string {
+  const dict = getDictionary(lang);
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return 'just now';
+  if (diffSec < 60) return dict.feed.timeJustNow;
   const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return formatTemplate(dict.feed.timeMinsAgo, { n: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return formatTemplate(dict.feed.timeHrsAgo, { n: hrs });
   const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return formatTemplate(dict.feed.timeDaysAgo, { n: days });
   return new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
 }
 
@@ -89,7 +90,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               <span>{post.lga}</span>
               <span aria-hidden="true">·</span>
               <time dateTime={post.created_at} className="tabular-nums">
-                {formatRelativeTime(post.created_at)}
+                {formatRelativeTime(post.created_at, lang)}
               </time>
               {post.edited_at && (
                 <>
@@ -108,11 +109,11 @@ export const PostCard: React.FC<PostCardProps> = ({
               onClick={() => onOpen(post)}
               className="text-left group block w-full focus-visible:outline-none"
             >
-              <h2 className="font-signage text-lg sm:text-xl leading-snug text-ink dark:text-paper group-hover:text-nigeria-green dark:group-hover:text-danfo transition-colors">
+              <h2 className="font-signage text-base sm:text-xl leading-snug text-ink dark:text-paper group-hover:text-nigeria-green dark:group-hover:text-danfo transition-colors break-words">
                 {post.company_name || post.location_address}
               </h2>
               {post.company_name && (
-                <p className="text-xs font-medium text-ink-muted dark:text-ink-dark-muted mt-0.5">
+                <p className="text-xs font-medium text-ink-muted dark:text-ink-dark-muted mt-0.5 break-words">
                   {post.location_address}
                 </p>
               )}
@@ -141,7 +142,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             ·
           </span>
           <span className="font-medium text-ink-muted dark:text-ink-dark-muted">
-            by {post.nickname}
+            {dict.feed.postedByPrefix} {post.nickname}
           </span>
         </div>
 
@@ -165,7 +166,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[15px] leading-relaxed text-ink/90 dark:text-paper/90 line-clamp-4">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-ink/90 dark:text-paper/90 line-clamp-4 break-words">
               {post.story_text}
             </p>
           )}
@@ -185,13 +186,13 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {/* Bottom Action Bar (48px tap targets) */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t-2 border-ink/15 dark:border-paper/15">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-ink/15 dark:border-paper/15">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onToggleReact(post)}
             aria-pressed={Boolean(post.user_has_reacted)}
-            aria-label={`Thumbs up (${post.reactions_count})`}
+            aria-label={formatTemplate(dict.feed.reactAria, { count: post.reactions_count })}
             className={`min-h-[44px] px-3 py-1.5 border-2 rounded-[4px] inline-flex items-center gap-1.5 text-sm font-bold tabular-nums transition-colors ${
               post.user_has_reacted
                 ? 'border-ink bg-nigeria-green text-paper dark:border-paper'
@@ -213,7 +214,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <button
             type="button"
             onClick={() => onOpen(post)}
-            aria-label={`Open comments (${post.comments_count})`}
+            aria-label={formatTemplate(dict.feed.commentsAria, { count: post.comments_count })}
             className="min-h-[44px] px-3 py-1.5 border-2 border-ink/60 dark:border-paper/60 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised inline-flex items-center gap-1.5 text-sm font-bold tabular-nums hover:bg-danfo hover:text-ink transition-colors"
           >
             <CommentIcon size={18} />
@@ -225,7 +226,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <button
             type="button"
             onClick={() => onShare(post)}
-            aria-label="Share notice link"
+            aria-label={dict.feed.shareAria}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[4px] text-ink-muted dark:text-ink-dark-muted hover:text-ink dark:hover:text-paper hover:bg-paper-warm dark:hover:bg-paper-dark-raised transition-colors"
           >
             <ShareIcon size={18} />

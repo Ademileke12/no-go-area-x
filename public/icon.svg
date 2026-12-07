@@ -1,7 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#008751"/>
-  <rect x="44" y="44" width="424" height="424" rx="28" fill="#FFC20E" stroke="#121212" stroke-width="24"/>
-  <path d="M150 150 L362 362 M362 150 L150 362" stroke="#D62828" stroke-width="58" stroke-linecap="square"/>
-  <rect x="76" y="376" width="360" height="56" rx="8" fill="#121212"/>
-  <text x="256" y="415" text-anchor="middle" fill="#F7F3EA" font-family="Arial Black, sans-serif" font-size="34" font-weight="900">NO GO AREA</text>
+  <rect x="36" y="36" width="440" height="440" rx="40" fill="#FFC20E" stroke="#121212" stroke-width="24"/>
+
+  <!-- Crossed Index Fingers Forming X (Bold & Centered for 16px-512px Favicons) -->
+  <g transform="translate(56, 56) scale(12.5)" stroke="#121212" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left Hand (index finger pointing up-right) -->
+    <g>
+      <path d="M7.6 18.0 L4.9 20.7 C4.1 21.6 4.0 23.2 4.8 24.4 L6.9 26.9 C7.9 27.9 9.7 28.0 10.9 27.0 L13.4 24.4 L10.7 20.7 Z" fill="#A96032"/>
+      <path d="M7.75 17.85 L21.85 3.75 A2.05 2.05 0 0 1 24.75 6.65 L10.65 20.75 Z" fill="#BA6D3C"/>
+      <path d="M10.4 19.6 L13.4 19.1 C14.5 19.0 15.1 20.1 14.5 21.1 L12.9 23.2 C12.2 24.0 10.9 23.9 10.2 23.0 L9.4 21.6 Z" fill="#BA6D3C"/>
+      <path d="M6.4 22.8 L8.5 20.8" stroke-width="1.4"/>
+      <path d="M8.1 24.9 L10.2 22.8" stroke-width="1.4"/>
+    </g>
+
+    <!-- Right Hand mirrored (index finger pointing up-left, crossing over left) -->
+    <g transform="translate(32, 0) scale(-1, 1)">
+      <path d="M7.6 18.0 L4.9 20.7 C4.1 21.6 4.0 23.2 4.8 24.4 L6.9 26.9 C7.9 27.9 9.7 28.0 10.9 27.0 L13.4 24.4 L10.7 20.7 Z" fill="#BA6D3C"/>
+      <path d="M7.75 17.85 L21.85 3.75 A2.05 2.05 0 0 1 24.75 6.65 L10.65 20.75 Z" fill="#CE7E49"/>
+      <path d="M10.4 19.6 L13.4 19.1 C14.5 19.0 15.1 20.1 14.5 21.1 L12.9 23.2 C12.2 24.0 10.9 23.9 10.2 23.0 L9.4 21.6 Z" fill="#CE7E49"/>
+      <path d="M6.4 22.8 L8.5 20.8" stroke-width="1.4"/>
+      <path d="M8.1 24.9 L10.2 22.8" stroke-width="1.4"/>
+    </g>
+  </g>
 </svg>

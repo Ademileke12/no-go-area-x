@@ -91,12 +91,14 @@ export interface FeedFilters {
   state: string;
   lga: string;
   salary_status: SalaryStatus | '';
+  search: string;
 }
 
 export interface FeedCursor {
   score?: number;
   created_at: string;
   id: string;
+  offset?: number;
 }
 
 export type AppRoute =

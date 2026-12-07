@@ -55,7 +55,7 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
           <ShieldAnonIcon size={28} className="shrink-0 text-danfo" />
           <div>
             <p className="font-signage text-xs tracking-wider text-danfo">
-              NO ACCOUNT • STAY HIDDEN
+              {dict.nicknameGate.kicker}
             </p>
             <h1 id="nickname-gate-heading" className="font-signage text-2xl leading-tight">
               {dict.nicknameGate.title}
@@ -113,7 +113,7 @@ export const NicknameGate: React.FC<NicknameGateProps> = ({
                 role="alert"
                 className={errorText ? 'font-semibold text-warning-red' : 'text-ink-muted dark:text-ink-dark-muted'}
               >
-                {errorText ?? 'Saved only on this device with an anonymous session ID.'}
+                {errorText ?? dict.nicknameGate.savedDeviceNote}
               </span>
               <span className="tabular-nums text-ink-muted dark:text-ink-dark-muted shrink-0 ml-2">
                 {value.trim().length}/20

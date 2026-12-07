@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import type { Language } from '../types/index.ts';
 import { getDictionary } from '../i18n/index.ts';
 import { playWelcomeVoice, stopWelcomeVoice } from '../lib/welcomeAudio.ts';
-import { ReplayIcon, VolumeMuteIcon, VolumeOnIcon } from './icons/CustomIcons.tsx';
+import { NoGoAreaMark, ReplayIcon, VolumeMuteIcon, VolumeOnIcon } from './icons/CustomIcons.tsx';
 import { NigerianDivider } from './patterns/NigerianPatterns.tsx';
 
 interface LanguageGateProps {
@@ -69,8 +69,9 @@ export const LanguageGate: React.FC<LanguageGateProps> = ({
       >
         {/* Top Street Sign Header */}
         <div className="bg-danfo px-5 py-4 text-ink border-b-2 border-ink">
-          <p className="font-signage text-xs tracking-wider uppercase">
-            NO GO AREA X — LANGUAGE CHECK
+          <p className="font-signage text-xs tracking-wider uppercase inline-flex items-center gap-1.5">
+            <NoGoAreaMark iconSize={18} outlineTone="ink" />
+            <span>— {dict.languageGate.headerSuffix}</span>
           </p>
           <h1
             id="lang-gate-heading"
@@ -99,7 +100,7 @@ export const LanguageGate: React.FC<LanguageGateProps> = ({
             >
               <span className="text-xl tracking-wide">{dict.languageGate.pidginBtn}</span>
               <span className="font-body text-xs normal-case font-medium opacity-90">
-                &ldquo;Allow people know work environment we no dey safe&rdquo;
+                &ldquo;Allow Naija people know work environment wey no safe&rdquo;
               </span>
             </button>
 
@@ -130,7 +131,7 @@ export const LanguageGate: React.FC<LanguageGateProps> = ({
                 {muted ? <VolumeMuteIcon size={18} /> : <VolumeOnIcon size={18} />}
                 <span>
                   {dict.languageGate.audioCaptionLabel}
-                  {isPlaying ? ' — Playing' : ''}
+                  {isPlaying ? dict.languageGate.playingBadge : ''}
                 </span>
               </div>
 

@@ -115,7 +115,7 @@ export const PostWizard: React.FC<PostWizardProps> = ({
     setFormError(null);
     setImageProcessing(true);
     try {
-      const processed = await compressAndStripExif(file);
+      const processed = await compressAndStripExif(file, lang);
       if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
       setImageBlob(processed.blob);
       setImagePreviewUrl(processed.previewUrl);
@@ -124,7 +124,7 @@ export const PostWizard: React.FC<PostWizardProps> = ({
         nextKb: Math.max(1, Math.round(processed.compressedBytes / 1024)),
       });
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not process image.');
+      setFormError(err instanceof Error ? err.message : dict.wizard.imageProcessError);
     } finally {
       setImageProcessing(false);
     }
@@ -146,15 +146,15 @@ export const PostWizard: React.FC<PostWizardProps> = ({
 
   const validateStep1 = (): boolean => {
     if (draft.location_address.trim().length < 3) {
-      setFormError('Please enter the workplace address or nearest landmark.');
+      setFormError(dict.wizard.errors.locationRequired);
       return false;
     }
     if (!draft.state || !draft.lga) {
-      setFormError('Please select both the State and Local Government Area.');
+      setFormError(dict.wizard.errors.stateLgaRequired);
       return false;
     }
     if (draft.job_role.trim().length < 2) {
-      setFormError('Please enter your job role.');
+      setFormError(dict.wizard.errors.roleRequired);
       return false;
     }
     const modErr = moderateContent(
@@ -163,8 +163,8 @@ export const PostWizard: React.FC<PostWizardProps> = ({
     if (modErr) {
       setFormError(
         modErr === 'named_person'
-          ? 'Do not name private individuals. Enter the workplace or role instead.'
-          : 'Please remove phone numbers, emails, or abusive words.'
+          ? dict.wizard.errors.namedPersonStep1
+          : dict.wizard.errors.contactOrAbuseStep1
       );
       return false;
     }
@@ -173,13 +173,13 @@ export const PostWizard: React.FC<PostWizardProps> = ({
 
   const validateStep2 = (): boolean => {
     if (!draft.salary_status) {
-      setFormError('Please pick a salary status stamp.');
+      setFormError(dict.wizard.errors.salaryStatusRequired);
       return false;
     }
     if (draft.monthly_salary_ngn.trim()) {
       const parsed = Number(draft.monthly_salary_ngn.replace(/,/g, ''));
       if (Number.isNaN(parsed) || parsed < 0 || parsed > 50_000_000) {
-        setFormError('Enter a valid monthly salary amount in Naira.');
+        setFormError(dict.wizard.errors.salaryAmountInvalid);
         return false;
       }
     }
@@ -211,29 +211,29 @@ export const PostWizard: React.FC<PostWizardProps> = ({
         return;
       }
       if (len > 2000) {
-        setFormError('Story must be 2,000 characters or fewer.');
+        setFormError(dict.wizard.errors.storyTooLong);
         return;
       }
       const modErr = moderateContent(draft.story_text);
       if (modErr) {
         setFormError(
           modErr === 'named_person'
-            ? 'Do not name private individuals (e.g. Mr/Mrs/Chief + Name). Describe the workplace or role instead.'
+            ? dict.wizard.errors.namedPersonStory
             : modErr === 'phone_number'
-              ? 'Remove phone numbers from your story to stay safe.'
+              ? dict.wizard.errors.phoneInStory
               : modErr === 'email_address'
-                ? 'Remove email addresses from your story.'
-                : 'Please remove abusive words before posting.'
+                ? dict.wizard.errors.emailInStory
+                : dict.wizard.errors.profanityInStory
         );
         return;
       }
     } else if (!audioBlob) {
-      setFormError('Please record and preview your disguised voice note first.');
+      setFormError(dict.wizard.errors.voiceRequired);
       return;
     }
 
     if (!draft.consent_checked) {
-      setFormError('Please confirm the honest-experience checkbox before pinning your story.');
+      setFormError(dict.wizard.errors.consentRequired);
       return;
     }
 
@@ -259,13 +259,14 @@ export const PostWizard: React.FC<PostWizardProps> = ({
           audio_duration_sec: draft.story_type === 'voice' ? audioDurationSec : null,
           image_blob: imageBlob,
         },
-        uid
+        uid,
+        lang
       );
 
       localStorage.removeItem(DRAFT_STORAGE_KEY);
       onPublished(created);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not publish your notice.');
+      setFormError(err instanceof Error ? err.message : dict.wizard.publishError);
     } finally {
       setSubmitting(false);
     }
@@ -286,7 +287,7 @@ export const PostWizard: React.FC<PostWizardProps> = ({
       aria-labelledby="wizard-title"
       className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10"
     >
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onCancel}
@@ -310,9 +311,9 @@ export const PostWizard: React.FC<PostWizardProps> = ({
 
       <div className="card-notice overflow-hidden">
         {/* Top Road-Line Progress Header */}
-        <div className="bg-ink text-paper px-5 py-4 border-b-2 border-ink dark:border-paper/80 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h1 id="wizard-title" className="font-signage text-xl sm:text-2xl text-danfo">
+        <div className="bg-ink text-paper px-4 sm:px-5 py-4 border-b-2 border-ink dark:border-paper/80 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 id="wizard-title" className="font-signage text-lg sm:text-2xl text-danfo">
               {dict.wizard.title}
             </h1>
             <span className="font-signage text-xs sm:text-sm text-paper tabular-nums whitespace-nowrap">
@@ -346,9 +347,9 @@ export const PostWizard: React.FC<PostWizardProps> = ({
           </div>
         </div>
 
-        <form onSubmit={handlePublish} className="p-5 sm:p-7 space-y-6" noValidate>
+        <form onSubmit={handlePublish} className="p-4 sm:p-7 space-y-6" noValidate>
           {/* Nickname Strip */}
-          <div className="flex items-center justify-between gap-2 text-xs border-b border-ink/20 dark:border-paper/20 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-ink/20 dark:border-paper/20 pb-3">
             <span>
               {dict.nicknameGate.currentNickname}:{' '}
               <strong className="font-signage text-nigeria-green dark:text-danfo">
@@ -566,20 +567,20 @@ export const PostWizard: React.FC<PostWizardProps> = ({
               </h2>
 
               {/* Story Mode Selector */}
-              <div className="grid grid-cols-2 gap-3" role="tablist" aria-label="Story format">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3" role="tablist" aria-label={dict.wizard.storyFormatAria}>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={draft.story_type === 'text'}
                   onClick={() => updateDraft('story_type', 'text')}
-                  className={`min-h-[48px] px-3 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs sm:text-sm uppercase inline-flex items-center justify-center gap-2 transition-colors ${
+                  className={`min-h-[48px] px-2 sm:px-3 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-[11px] sm:text-sm uppercase inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${
                     draft.story_type === 'text'
                       ? 'bg-nigeria-green text-paper'
                       : 'bg-paper dark:bg-paper-dark-raised text-ink dark:text-paper'
                   }`}
                 >
-                  <PenNoticeIcon size={18} />
-                  <span>{dict.wizard.modeText}</span>
+                  <PenNoticeIcon size={17} className="shrink-0" />
+                  <span className="truncate">{dict.wizard.modeText}</span>
                 </button>
 
                 <button
@@ -587,14 +588,14 @@ export const PostWizard: React.FC<PostWizardProps> = ({
                   role="tab"
                   aria-selected={draft.story_type === 'voice'}
                   onClick={() => updateDraft('story_type', 'voice')}
-                  className={`min-h-[48px] px-3 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs sm:text-sm uppercase inline-flex items-center justify-center gap-2 transition-colors ${
+                  className={`min-h-[48px] px-2 sm:px-3 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-[11px] sm:text-sm uppercase inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${
                     draft.story_type === 'voice'
                       ? 'bg-nigeria-green text-paper'
                       : 'bg-paper dark:bg-paper-dark-raised text-ink dark:text-paper'
                   }`}
                 >
-                  <MicIcon size={18} />
-                  <span>{dict.wizard.modeVoice}</span>
+                  <MicIcon size={17} className="shrink-0" />
+                  <span className="truncate">{dict.wizard.modeVoice}</span>
                 </button>
               </div>
 
@@ -612,7 +613,7 @@ export const PostWizard: React.FC<PostWizardProps> = ({
                     placeholder={dict.wizard.storyTextPlaceholder}
                     className="w-full p-3.5 border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper dark:bg-paper-dark-raised text-base leading-relaxed"
                   />
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span
                       className={
                         draft.story_text.trim().length > 0 && draft.story_text.trim().length < 50
@@ -620,9 +621,11 @@ export const PostWizard: React.FC<PostWizardProps> = ({
                           : 'text-ink-muted dark:text-ink-dark-muted'
                       }
                     >
-                      {draft.story_text.trim().length < 50 ? dict.wizard.minCharsWarning : 'Ready'}
+                      {draft.story_text.trim().length < 50
+                        ? dict.wizard.minCharsWarning
+                        : dict.wizard.readyStatus}
                     </span>
-                    <span className="tabular-nums text-ink-muted dark:text-ink-dark-muted">
+                    <span className="tabular-nums text-ink-muted dark:text-ink-dark-muted shrink-0">
                       {formatTemplate(dict.wizard.charCount, {
                         count: draft.story_text.trim().length,
                       })}
@@ -681,7 +684,10 @@ export const PostWizard: React.FC<PostWizardProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       {imageMeta && (
                         <span className="text-nigeria-green dark:text-[#34D399] font-semibold tabular-nums">
-                          EXIF/GPS stripped • {imageMeta.origKb}KB → {imageMeta.nextKb}KB
+                          {formatTemplate(dict.wizard.exifStrippedMeta, {
+                            origKb: imageMeta.origKb,
+                            nextKb: imageMeta.nextKb,
+                          })}
                         </span>
                       )}
                       <button
@@ -715,12 +721,12 @@ export const PostWizard: React.FC<PostWizardProps> = ({
           <NigerianDivider variant="ankara" />
 
           {/* Step Navigation Controls */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             {draft.step > 1 ? (
               <button
                 type="button"
                 onClick={() => updateDraft('step', (draft.step - 1) as 1 | 2 | 3)}
-                className="min-h-[48px] px-5 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-sm uppercase bg-paper dark:bg-paper-dark-raised hover:bg-paper-warm transition-colors"
+                className="min-h-[48px] px-4 sm:px-5 py-2.5 border-2 border-ink dark:border-paper/80 rounded-[4px] font-signage text-xs sm:text-sm uppercase bg-paper dark:bg-paper-dark-raised hover:bg-paper-warm transition-colors"
               >
                 ← {dict.wizard.prevBtn}
               </button>
@@ -732,7 +738,7 @@ export const PostWizard: React.FC<PostWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="btn-signage bg-danfo text-ink px-6 py-3 text-base"
+                className="btn-signage bg-danfo text-ink px-5 sm:px-6 py-3 text-sm sm:text-base"
               >
                 {dict.wizard.nextBtn} →
               </button>
@@ -740,9 +746,9 @@ export const PostWizard: React.FC<PostWizardProps> = ({
               <button
                 type="submit"
                 disabled={submitting || imageProcessing}
-                className="btn-signage bg-nigeria-green text-paper px-6 py-3 text-base inline-flex items-center gap-2"
+                className="btn-signage bg-nigeria-green text-paper px-4 sm:px-6 py-3 text-sm sm:text-base inline-flex items-center gap-2"
               >
-                <CheckIcon size={20} />
+                <CheckIcon size={18} />
                 <span>{submitting ? dict.wizard.publishingBtn : dict.wizard.publishBtn}</span>
               </button>
             )}

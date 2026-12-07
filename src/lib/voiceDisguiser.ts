@@ -6,6 +6,9 @@
  * then encodes to compact 16kHz mono WAV so the raw voice NEVER leaves the phone.
  */
 
+import type { Language } from '../types/index.ts';
+import { getDictionary } from '../i18n/index.ts';
+
 const TARGET_SAMPLE_RATE = 16000;
 
 function writeString(view: DataView, offset: number, str: string) {
@@ -49,13 +52,16 @@ export interface DisguisedVoiceResult {
   durationSec: number;
 }
 
-export async function disguiseVoiceBlob(rawBlob: Blob): Promise<DisguisedVoiceResult> {
+export async function disguiseVoiceBlob(
+  rawBlob: Blob,
+  lang: Language = 'en'
+): Promise<DisguisedVoiceResult> {
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
   if (!AudioCtx) {
-    throw new Error('Web Audio API is unavailable in this browser.');
+    throw new Error(getDictionary(lang).wizard.voice.notSupported);
   }
 
   const decodeCtx = new AudioCtx();

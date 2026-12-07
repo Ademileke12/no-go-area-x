@@ -8,6 +8,7 @@ import type {
   DailyVisitStat,
   FeedCursor,
   FeedFilters,
+  Language,
   Post,
   PostStatus,
   ReportPayload,
@@ -17,6 +18,10 @@ import type {
   TakedownRequest,
   UserPostCountStat,
 } from '../types/index.ts';
+
+function pickMsg(lang: Language, enText: string, pcmText: string): string {
+  return lang === 'pcm' ? pcmText : enText;
+}
 
 const STORAGE_KEYS = {
   UID: 'ngax_anon_uid',
@@ -199,8 +204,8 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 // -----------------------------------------------------------------------------
 // 1. Anonymous Session Identity (Zero PII, Per-Device UID)
 // -----------------------------------------------------------------------------
-async function requireSupabaseAuthUid(): Promise<string> {
-  if (!supabase) throw new Error('Supabase client not configured.');
+async function requireSupabaseAuthUid(lang: Language = 'en'): Promise<string> {
+  if (!supabase) throw new Error(pickMsg(lang, 'Supabase client not configured.', 'Supabase no dey configured.'));
   const { data: sessionData } = await supabase.auth.getSession();
   if (sessionData.session?.user?.id) {
     return sessionData.session.user.id;
@@ -210,10 +215,16 @@ async function requireSupabaseAuthUid(): Promise<string> {
     const msg = error?.message || '';
     if (/anonymous/i.test(msg) || /disabled/i.test(msg)) {
       throw new Error(
-        'Enable Anonymous Sign-Ins in Supabase (Authentication → Providers → Anonymous Sign-Ins) to post or upload audio.'
+        pickMsg(
+          lang,
+          'Enable Anonymous Sign-Ins in Supabase (Authentication → Providers → Anonymous Sign-Ins) to post or upload audio.',
+          'Turn on Anonymous Sign-Ins inside Supabase (Authentication → Providers → Anonymous Sign-Ins) so you fit post or upload audio.'
+        )
       );
     }
-    throw new Error(msg || 'Could not start an anonymous Supabase session.');
+    throw new Error(
+      msg || pickMsg(lang, 'Could not start an anonymous Supabase session.', 'We no fit start anonymous session right now.')
+    );
   }
   return data.user.id;
 }
@@ -317,26 +328,72 @@ export interface FeedPageResult {
 export async function fetchFeedPosts(
   filters: FeedFilters,
   cursor: FeedCursor | null,
-  uid: string
+  uid: string,
+  lang: Language = 'en'
 ): Promise<FeedPageResult> {
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.rpc('get_ranked_posts', {
-      p_sort: filters.sort,
-      p_state: filters.state || null,
-      p_lga: filters.lga || null,
-      p_salary_status: filters.salary_status || null,
-      p_cursor_score: cursor?.score ?? null,
-      p_cursor_created_at: cursor?.created_at ?? null,
-      p_cursor_id: cursor?.id ?? null,
-      p_limit: PAGE_SIZE + 1,
-    });
+  const rawSearch = filters.search.trim();
+  const safeSearch = rawSearch.replace(/[,()%*]/g, ' ').replace(/\s+/g, ' ').trim();
 
-    if (error) {
-      throw new Error('Could not load posts from the notice board.');
+  if (isSupabaseConfigured && supabase) {
+    let rows: Post[] = [];
+    let hasMore = false;
+    const offset = cursor?.offset ?? 0;
+
+    if (safeSearch.length > 0) {
+      let query = supabase
+        .from('ranked_posts')
+        .select('*')
+        .or(`company_name.ilike.%${safeSearch}%,location_address.ilike.%${safeSearch}%`);
+
+      if (filters.state) query = query.eq('state', filters.state);
+      if (filters.lga) query = query.eq('lga', filters.lga);
+      if (filters.salary_status) query = query.eq('salary_status', filters.salary_status);
+
+      if (filters.sort === 'trending') {
+        query = query.order('trending_score', { ascending: false });
+      }
+      query = query
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(offset, offset + PAGE_SIZE);
+
+      const { data, error } = await query;
+      if (error) {
+        throw new Error(
+          pickMsg(
+            lang,
+            'Could not search workplaces on the notice board.',
+            'We no fit search companies on top the board right now.'
+          )
+        );
+      }
+      rows = (data ?? []) as Post[];
+      hasMore = rows.length > PAGE_SIZE;
+    } else {
+      const { data, error } = await supabase.rpc('get_ranked_posts', {
+        p_sort: filters.sort,
+        p_state: filters.state || null,
+        p_lga: filters.lga || null,
+        p_salary_status: filters.salary_status || null,
+        p_cursor_score: cursor?.score ?? null,
+        p_cursor_created_at: cursor?.created_at ?? null,
+        p_cursor_id: cursor?.id ?? null,
+        p_limit: PAGE_SIZE + 1,
+      });
+
+      if (error) {
+        throw new Error(
+          pickMsg(
+            lang,
+            'Could not load posts from the notice board.',
+            'We no fit load posts from the notice board.'
+          )
+        );
+      }
+      rows = (data ?? []) as Post[];
+      hasMore = rows.length > PAGE_SIZE;
     }
 
-    const rows = (data ?? []) as Post[];
-    const hasMore = rows.length > PAGE_SIZE;
     const pageRows = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
 
     // Fetch current user's reactions for these posts
@@ -372,6 +429,7 @@ export async function fetchFeedPosts(
               score: last.trending_score,
               created_at: last.created_at,
               id: last.id,
+              offset: offset + PAGE_SIZE,
             }
           : null,
     };
@@ -379,11 +437,18 @@ export async function fetchFeedPosts(
 
   // Local seeded preview store with identical ranking formula & cursor pagination
   const reactionsMap = getLocalReactions();
+  const qLower = safeSearch.toLowerCase();
   const all = getLocalPosts()
     .filter((p) => p.status === 'published')
     .filter((p) => (!filters.state ? true : p.state === filters.state))
     .filter((p) => (!filters.lga ? true : p.lga === filters.lga))
     .filter((p) => (!filters.salary_status ? true : p.salary_status === filters.salary_status))
+    .filter((p) => {
+      if (!qLower) return true;
+      const inCompany = p.company_name?.toLowerCase().includes(qLower) ?? false;
+      const inAddress = p.location_address.toLowerCase().includes(qLower);
+      return inCompany || inAddress;
+    })
     .map((p) => ({
       ...p,
       trending_score: computeTrendingScore(p.reactions_count, p.comments_count, p.created_at),
@@ -483,10 +548,20 @@ export interface CreatePostInput {
   image_blob: Blob | null;
 }
 
-export async function createPost(input: CreatePostInput, uid: string): Promise<Post> {
+export async function createPost(
+  input: CreatePostInput,
+  uid: string,
+  lang: Language = 'en'
+): Promise<Post> {
   const nickErr = validateNickname(input.nickname);
   if (nickErr) {
-    throw new Error('Your nickname does not meet anonymity rules. Please update it.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Your nickname does not meet anonymity rules. Please update it.',
+        'Your nickname no follow anonymous rules. Abeg change am.'
+      )
+    );
   }
 
   const textToCheck = [
@@ -499,17 +574,33 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
   if (modErr) {
     throw new Error(
       modErr === 'named_person'
-        ? 'Please do not name private individuals (e.g. Mr/Mrs/Chief + Name). Describe the workplace instead.'
+        ? pickMsg(
+            lang,
+            'Please do not name private individuals (e.g. Mr/Mrs/Chief + Name). Describe the workplace instead.',
+            'Abeg no call person real name (like Mr/Mrs/Chief + Name). Describe the workplace instead.'
+          )
         : modErr === 'phone_number'
-          ? 'Phone numbers are not allowed for safety and privacy.'
+          ? pickMsg(
+              lang,
+              'Phone numbers are not allowed for safety and privacy.',
+              'Phone number no dey allowed so everybody go dey safe.'
+            )
           : modErr === 'email_address'
-            ? 'Email addresses are not allowed in posts.'
-            : 'Please remove abusive language before posting.'
+            ? pickMsg(
+                lang,
+                'Email addresses are not allowed in posts.',
+                'Email address no dey allowed inside post.'
+              )
+            : pickMsg(
+                lang,
+                'Please remove abusive language before posting.',
+                'Abeg comot swear words before you post.'
+              )
     );
   }
 
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     let image_path: string | null = null;
     let audio_path: string | null = null;
 
@@ -524,7 +615,13 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
           upsert: false,
         });
       if (upErr) {
-        throw new Error(`Image upload failed: ${upErr.message}`);
+        throw new Error(
+          pickMsg(
+            lang,
+            `Image upload failed: ${upErr.message}`,
+            `Photo upload fail: ${upErr.message}`
+          )
+        );
       }
       image_path = key;
     }
@@ -540,7 +637,13 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
           upsert: false,
         });
       if (upErr) {
-        throw new Error(`Disguised voice upload failed: ${upErr.message}`);
+        throw new Error(
+          pickMsg(
+            lang,
+            `Disguised voice upload failed: ${upErr.message}`,
+            `Voice note upload fail: ${upErr.message}`
+          )
+        );
       }
       audio_path = key;
     }
@@ -583,7 +686,13 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
         .gte('created_at', since);
 
       if ((count ?? 0) >= MAX_POSTS_PER_DAY) {
-        throw new Error('Daily limit reached (3 posts per 24 hours). Please try again tomorrow.');
+        throw new Error(
+          pickMsg(
+            lang,
+            'Daily limit reached (3 posts per 24 hours). Please try again tomorrow.',
+            'Your daily limit don full (3 posts per 24 hours). Abeg try again tomorrow.'
+          )
+        );
       }
 
       const { data: inserted, error: insertErr } = await supabase
@@ -597,11 +706,16 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
         .single();
 
       if (insertErr || !inserted) {
-        throw new Error(insertErr?.message || 'Could not save post to Supabase.');
+        throw new Error(
+          insertErr?.message ||
+            pickMsg(lang, 'Could not save post to Supabase.', 'We no fit save your post right now.')
+        );
       }
       created = inserted as Post;
     } else {
-      throw new Error(error?.message || 'Could not submit post.');
+      throw new Error(
+        error?.message || pickMsg(lang, 'Could not submit post.', 'We no fit send your post.')
+      );
     }
 
     const resolvedImg =
@@ -625,7 +739,13 @@ export async function createPost(input: CreatePostInput, uid: string): Promise<P
     (p) => p.author_uid === uid && new Date(p.created_at).getTime() >= dayAgo
   );
   if (recentByUser.length >= MAX_POSTS_PER_DAY) {
-    throw new Error('Daily limit reached (3 posts per 24 hours). Please try again tomorrow.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Daily limit reached (3 posts per 24 hours). Please try again tomorrow.',
+        'Your daily limit don full (3 posts per 24 hours). Abeg try again tomorrow.'
+      )
+    );
   }
 
   const imageUrl = input.image_blob ? await blobToDataUrl(input.image_blob) : null;
@@ -699,11 +819,16 @@ export interface UpdatePostInput {
 export async function updateOwnPost(
   post: Post,
   input: UpdatePostInput,
-  uid: string
+  uid: string,
+  lang: Language = 'en'
 ): Promise<Post> {
   if (getRemainingEditMs(post.created_at) <= 0) {
     throw new Error(
-      'The 3-hour edit grace period for this notice has ended. Submit a Comot Post request if it needs review.'
+      pickMsg(
+        lang,
+        'The 3-hour edit grace period for this notice has ended. Submit a Comot Post request if it needs review.',
+        'The 3-hour edit time for dis post don pass. Send Comot Post request if e need review.'
+      )
     );
   }
 
@@ -714,11 +839,23 @@ export async function updateOwnPost(
     post.story_type === 'text' ? input.story_text?.trim() ?? '' : post.story_text;
 
   if (cleanAddress.length < 3 || !input.state || !input.lga || cleanRole.length < 2) {
-    throw new Error('Location address, State, LGA, and Job role are required.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Location address, State, LGA, and Job role are required.',
+        'Address, State, LGA, and Work role must dey filled.'
+      )
+    );
   }
 
   if (post.story_type === 'text' && (!cleanStory || cleanStory.length < 50 || cleanStory.length > 2000)) {
-    throw new Error('Story text must be between 50 and 2,000 characters.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Story text must be between 50 and 2,000 characters.',
+        'Story must dey between 50 and 2,000 letters.'
+      )
+    );
   }
 
   const textToCheck = [cleanCompany ?? '', cleanAddress, cleanRole, cleanStory ?? ''].join('\n');
@@ -726,12 +863,28 @@ export async function updateOwnPost(
   if (modErr) {
     throw new Error(
       modErr === 'named_person'
-        ? 'Please do not name private individuals (e.g. Mr/Mrs/Chief + Name). Describe the workplace instead.'
+        ? pickMsg(
+            lang,
+            'Please do not name private individuals (e.g. Mr/Mrs/Chief + Name). Describe the workplace instead.',
+            'Abeg no call person real name (like Mr/Mrs/Chief + Name). Describe the workplace instead.'
+          )
         : modErr === 'phone_number'
-          ? 'Phone numbers are not allowed for safety and privacy.'
+          ? pickMsg(
+              lang,
+              'Phone numbers are not allowed for safety and privacy.',
+              'Phone number no dey allowed so everybody go dey safe.'
+            )
           : modErr === 'email_address'
-            ? 'Email addresses are not allowed in posts.'
-            : 'Please remove abusive language before saving.'
+            ? pickMsg(
+                lang,
+                'Email addresses are not allowed in posts.',
+                'Email address no dey allowed inside post.'
+              )
+            : pickMsg(
+                lang,
+                'Please remove abusive language before saving.',
+                'Abeg comot swear words before you save.'
+              )
     );
   }
 
@@ -747,7 +900,7 @@ export async function updateOwnPost(
   };
 
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     const { data, error } = await supabase
       .from('posts')
       .update(patch)
@@ -757,11 +910,17 @@ export async function updateOwnPost(
       .maybeSingle();
 
     if (error) {
-      throw new Error(error.message || 'Could not update notice.');
+      throw new Error(
+        error.message || pickMsg(lang, 'Could not update notice.', 'We no fit update dis notice.')
+      );
     }
     if (!data) {
       throw new Error(
-        'Could not update this notice. Your 3-hour grace period may have expired or migration 003 needs to be run in Supabase.'
+        pickMsg(
+          lang,
+          'Could not update this notice. Your 3-hour grace period may have expired or migration 003 needs to be run in Supabase.',
+          'We no fit update dis notice. Maybe your 3-hour edit time don pass.'
+        )
       );
     }
 
@@ -791,7 +950,9 @@ export async function updateOwnPost(
     return updatedPost;
   });
   if (!updatedPost) {
-    throw new Error('Could not find your notice to edit.');
+    throw new Error(
+      pickMsg(lang, 'Could not find your notice to edit.', 'We no see your notice to edit.')
+    );
   }
   writeLocal(STORAGE_KEYS.POSTS, posts);
   return updatedPost;
@@ -803,23 +964,32 @@ export async function updateOwnPost(
 export async function togglePostReaction(
   postId: string,
   uid: string,
-  currentlyReacted: boolean
+  currentlyReacted: boolean,
+  lang: Language = 'en'
 ): Promise<{ reacted: boolean; delta: number }> {
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     if (currentlyReacted) {
       const { error } = await supabase
         .from('reactions')
         .delete()
         .eq('post_id', postId)
         .eq('author_uid', authUid);
-      if (error) throw new Error(error.message || 'Could not update reaction.');
+      if (error) {
+        throw new Error(
+          error.message || pickMsg(lang, 'Could not update reaction.', 'Thumbs up no update.')
+        );
+      }
       return { reacted: false, delta: -1 };
     } else {
       const { error } = await supabase
         .from('reactions')
         .insert({ post_id: postId, author_uid: authUid });
-      if (error) throw new Error(error.message || 'Could not add reaction.');
+      if (error) {
+        throw new Error(
+          error.message || pickMsg(lang, 'Could not add reaction.', 'Thumbs up no save.')
+        );
+      }
       return { reacted: true, delta: 1 };
     }
   }
@@ -890,7 +1060,7 @@ export function subscribeToReactionUpdates(
 // -----------------------------------------------------------------------------
 // 6. Comments
 // -----------------------------------------------------------------------------
-export async function fetchComments(postId: string): Promise<Comment[]> {
+export async function fetchComments(postId: string, lang: Language = 'en'): Promise<Comment[]> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('comments')
@@ -898,7 +1068,9 @@ export async function fetchComments(postId: string): Promise<Comment[]> {
       .eq('post_id', postId)
       .eq('status', 'published')
       .order('created_at', { ascending: true });
-    if (error) throw new Error('Could not load comments.');
+    if (error) {
+      throw new Error(pickMsg(lang, 'Could not load comments.', 'We no fit load comments.'));
+    }
     return (data ?? []) as Comment[];
   }
 
@@ -911,29 +1083,50 @@ export async function createComment(
   postId: string,
   nickname: string,
   body: string,
-  uid: string
+  uid: string,
+  lang: Language = 'en'
 ): Promise<Comment> {
   const nickErr = validateNickname(nickname);
   if (nickErr) {
-    throw new Error('Please choose a valid anonymous nickname first.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Please choose a valid anonymous nickname first.',
+        'Abeg pick correct anonymous nickname first.'
+      )
+    );
   }
   const cleanBody = body.trim();
   if (cleanBody.length < 5 || cleanBody.length > 800) {
-    throw new Error('Comment must be between 5 and 800 characters.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Comment must be between 5 and 800 characters.',
+        'Comment must dey between 5 and 800 letters.'
+      )
+    );
   }
   const modErr = moderateContent(cleanBody);
   if (modErr) {
     throw new Error(
       modErr === 'named_person'
-        ? 'Do not name private individuals in comments.'
+        ? pickMsg(lang, 'Do not name private individuals in comments.', 'No call person real name inside comment.')
         : modErr === 'phone_number' || modErr === 'email_address'
-          ? 'Do not share phone numbers or email addresses.'
-          : 'Please remove abusive language from your comment.'
+          ? pickMsg(
+              lang,
+              'Do not share phone numbers or email addresses.',
+              'No drop phone number or email address.'
+            )
+          : pickMsg(
+              lang,
+              'Please remove abusive language from your comment.',
+              'Abeg comot swear words inside your comment.'
+            )
     );
   }
 
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     const { data, error } = await supabase.functions.invoke('submit-comment', {
       body: { post_id: postId, nickname: nickname.trim(), body: cleanBody },
     });
@@ -949,7 +1142,13 @@ export async function createComment(
         .gte('created_at', since);
 
       if ((count ?? 0) >= MAX_COMMENTS_PER_DAY) {
-        throw new Error('Daily comment limit reached (20 per 24 hours).');
+        throw new Error(
+          pickMsg(
+            lang,
+            'Daily comment limit reached (20 per 24 hours).',
+            'Your daily comment limit don full (20 per 24 hours).'
+          )
+        );
       }
 
       const { data: inserted, error: insertErr } = await supabase
@@ -965,11 +1164,15 @@ export async function createComment(
         .single();
 
       if (insertErr || !inserted) {
-        throw new Error(insertErr?.message || 'Could not post comment.');
+        throw new Error(
+          insertErr?.message || pickMsg(lang, 'Could not post comment.', 'We no fit drop your comment.')
+        );
       }
       return inserted as Comment;
     }
-    throw new Error(error?.message || 'Could not post comment.');
+    throw new Error(
+      error?.message || pickMsg(lang, 'Could not post comment.', 'We no fit drop your comment.')
+    );
   }
 
   const allComments = getLocalComments();
@@ -978,7 +1181,13 @@ export async function createComment(
     (c) => c.author_uid === uid && new Date(c.created_at).getTime() >= dayAgo
   );
   if (recent.length >= MAX_COMMENTS_PER_DAY) {
-    throw new Error('Daily comment limit reached (20 per 24 hours).');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Daily comment limit reached (20 per 24 hours).',
+        'Your daily comment limit don full (20 per 24 hours).'
+      )
+    );
   }
 
   const created: Comment = {
@@ -1000,15 +1209,24 @@ export async function createComment(
   return created;
 }
 
-export async function deleteOwnComment(commentId: string, postId: string, uid: string): Promise<void> {
+export async function deleteOwnComment(
+  commentId: string,
+  postId: string,
+  uid: string,
+  lang: Language = 'en'
+): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     const { error } = await supabase
       .from('comments')
       .delete()
       .eq('id', commentId)
       .eq('author_uid', authUid);
-    if (error) throw new Error(error.message || 'Could not delete comment.');
+    if (error) {
+      throw new Error(
+        error.message || pickMsg(lang, 'Could not delete comment.', 'We no fit comot your comment.')
+      );
+    }
     return;
   }
 
@@ -1026,9 +1244,13 @@ export async function deleteOwnComment(commentId: string, postId: string, uid: s
 // -----------------------------------------------------------------------------
 // 7. Reports (Auto-Hide at 5 Reports) & Takedown Requests
 // -----------------------------------------------------------------------------
-export async function submitReport(payload: ReportPayload, uid: string): Promise<{ autoHidden: boolean }> {
+export async function submitReport(
+  payload: ReportPayload,
+  uid: string,
+  lang: Language = 'en'
+): Promise<{ autoHidden: boolean }> {
   if (isSupabaseConfigured && supabase) {
-    const authUid = await requireSupabaseAuthUid();
+    const authUid = await requireSupabaseAuthUid(lang);
     const { error } = await supabase.from('reports').insert({
       target_type: payload.target_type,
       target_id: payload.target_id,
@@ -1038,9 +1260,17 @@ export async function submitReport(payload: ReportPayload, uid: string): Promise
     });
     if (error) {
       if (error.code === '23505') {
-        throw new Error('You have already reported this item.');
+        throw new Error(
+          pickMsg(
+            lang,
+            'You have already reported this item.',
+            'You don report dis item before.'
+          )
+        );
       }
-      throw new Error(error.message || 'Could not submit report.');
+      throw new Error(
+        error.message || pickMsg(lang, 'Could not submit report.', 'We no fit send your report.')
+      );
     }
     return { autoHidden: false };
   }
@@ -1048,7 +1278,9 @@ export async function submitReport(payload: ReportPayload, uid: string): Promise
   const key = `${payload.target_type}:${payload.target_id}`;
   const reported = getLocalReportedTargets();
   if (reported.includes(key)) {
-    throw new Error('You have already reported this item.');
+    throw new Error(
+      pickMsg(lang, 'You have already reported this item.', 'You don report dis item before.')
+    );
   }
   writeLocal(STORAGE_KEYS.REPORTS, [...reported, key]);
 
@@ -1082,12 +1314,15 @@ export async function submitReport(payload: ReportPayload, uid: string): Promise
   return { autoHidden };
 }
 
-export async function submitTakedownRequest(input: {
-  post_reference: string;
-  requester_name: string;
-  contact_email: string;
-  reason: string;
-}): Promise<void> {
+export async function submitTakedownRequest(
+  input: {
+    post_reference: string;
+    requester_name: string;
+    contact_email: string;
+    reason: string;
+  },
+  lang: Language = 'en'
+): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.from('takedown_requests').insert({
       post_reference: input.post_reference.trim() || null,
@@ -1095,7 +1330,15 @@ export async function submitTakedownRequest(input: {
       contact_email: input.contact_email.trim(),
       reason: input.reason.trim(),
     });
-    if (error) throw new Error('Could not submit takedown request.');
+    if (error) {
+      throw new Error(
+        pickMsg(
+          lang,
+          'Could not submit takedown request.',
+          'We no fit send your Comot Post request.'
+        )
+      );
+    }
     return;
   }
 
@@ -1115,23 +1358,39 @@ export async function submitTakedownRequest(input: {
 // -----------------------------------------------------------------------------
 // 8. Admin Moderation Helpers (Protected by Supabase Auth)
 // -----------------------------------------------------------------------------
-export async function signInAdmin(email: string, password: string): Promise<{ email: string }> {
+export async function signInAdmin(
+  email: string,
+  password: string,
+  lang: Language = 'en'
+): Promise<{ email: string }> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error || !data.user) {
-      throw new Error(error?.message || 'Admin sign-in failed.');
+      throw new Error(error?.message || pickMsg(lang, 'Admin sign-in failed.', 'Admin sign-in fail.'));
     }
     const role = (data.user.app_metadata as Record<string, unknown> | undefined)?.role;
     if (role !== 'admin') {
       await supabase.auth.signOut();
-      throw new Error('This account does not have moderator permissions.');
+      throw new Error(
+        pickMsg(
+          lang,
+          'This account does not have moderator permissions.',
+          'Dis account no get moderator permission.'
+        )
+      );
     }
     return { email: data.user.email ?? email };
   }
 
   // Preview mode: require non-empty moderator credentials so the admin UI can be evaluated
   if (!email.includes('@') || password.length < 6) {
-    throw new Error('Enter a valid moderator email and password (min 6 characters) for preview.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Enter a valid moderator email and password (min 6 characters) for preview.',
+        'Put correct moderator email and password (at least 6 letters) for preview.'
+      )
+    );
   }
   sessionStorage.setItem(STORAGE_KEYS.ADMIN_LOCAL, email);
   return { email };
@@ -1385,10 +1644,19 @@ export async function fetchAdminDashboardStats(
   );
 }
 
-export async function updatePostStatusAdmin(postId: string, status: PostStatus): Promise<void> {
+export async function updatePostStatusAdmin(
+  postId: string,
+  status: PostStatus,
+  lang: Language = 'en'
+): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.from('posts').update({ status }).eq('id', postId);
-    if (error) throw new Error(error.message || 'Could not update post status.');
+    if (error) {
+      throw new Error(
+        error.message ||
+          pickMsg(lang, 'Could not update post status.', 'We no fit update post status.')
+      );
+    }
     return;
   }
 
@@ -1397,7 +1665,10 @@ export async function updatePostStatusAdmin(postId: string, status: PostStatus):
 }
 
 /** Permanently commots (deletes) a post and cleans up any attached private media */
-export async function deletePostAdmin(post: Pick<Post, 'id' | 'image_path' | 'audio_path'>): Promise<void> {
+export async function deletePostAdmin(
+  post: Pick<Post, 'id' | 'image_path' | 'audio_path'>,
+  lang: Language = 'en'
+): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     if (post.image_path) {
       await supabase.storage.from('post-images').remove([post.image_path]).catch(() => {});
@@ -1406,7 +1677,11 @@ export async function deletePostAdmin(post: Pick<Post, 'id' | 'image_path' | 'au
       await supabase.storage.from('post-audio').remove([post.audio_path]).catch(() => {});
     }
     const { error } = await supabase.from('posts').delete().eq('id', post.id);
-    if (error) throw new Error(error.message || 'Could not delete post.');
+    if (error) {
+      throw new Error(
+        error.message || pickMsg(lang, 'Could not delete post.', 'We no fit comot dis post.')
+      );
+    }
     return;
   }
 
@@ -1418,14 +1693,20 @@ export async function deletePostAdmin(post: Pick<Post, 'id' | 'image_path' | 'au
 
 export async function resolveTakedownAdmin(
   id: string,
-  status: 'reviewed' | 'resolved'
+  status: 'reviewed' | 'resolved',
+  lang: Language = 'en'
 ): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase
       .from('takedown_requests')
       .update({ status })
       .eq('id', id);
-    if (error) throw new Error(error.message || 'Could not update takedown status.');
+    if (error) {
+      throw new Error(
+        error.message ||
+          pickMsg(lang, 'Could not update takedown status.', 'We no fit update dis request.')
+      );
+    }
     return;
   }
 
@@ -1449,17 +1730,26 @@ export async function fetchAdminCustomStats(): Promise<AdminCustomStat[]> {
   return readLocal<AdminCustomStat[]>(STORAGE_KEYS.LOCAL_CUSTOM_STATS, []);
 }
 
-export async function addAdminCustomStat(input: {
-  label: string;
-  value: string;
-  note?: string;
-}): Promise<AdminCustomStat> {
+export async function addAdminCustomStat(
+  input: {
+    label: string;
+    value: string;
+    note?: string;
+  },
+  lang: Language = 'en'
+): Promise<AdminCustomStat> {
   const cleanLabel = input.label.trim();
   const cleanValue = input.value.trim();
   const cleanNote = input.note?.trim() || undefined;
 
   if (cleanLabel.length < 2 || cleanValue.length < 1) {
-    throw new Error('Enter a stat label (min 2 chars) and value.');
+    throw new Error(
+      pickMsg(
+        lang,
+        'Enter a stat label (min 2 chars) and value.',
+        'Put stat name (at least 2 letters) and value.'
+      )
+    );
   }
 
   if (isSupabaseConfigured && supabase) {

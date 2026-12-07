@@ -1,3 +1,6 @@
+import type { Language } from '../types/index.ts';
+import { getDictionary } from '../i18n/index.ts';
+
 const MAX_INPUT_BYTES = 5 * 1024 * 1024; // 5MB
 const MAX_DIMENSION = 1280;
 
@@ -12,12 +15,17 @@ export interface ProcessedImage {
  * Strips all EXIF/GPS metadata by drawing raw pixels onto a fresh HTML5 Canvas
  * and re-encoding as compressed JPEG/WebP optimized for slow 3G connections.
  */
-export async function compressAndStripExif(file: File): Promise<ProcessedImage> {
+export async function compressAndStripExif(
+  file: File,
+  lang: Language = 'en'
+): Promise<ProcessedImage> {
+  const errs = getDictionary(lang).wizard.errors;
+
   if (!file.type.startsWith('image/')) {
-    throw new Error('Only image files (JPG, PNG, WebP) are supported.');
+    throw new Error(errs.imageInvalidType);
   }
   if (file.size > MAX_INPUT_BYTES) {
-    throw new Error('Image must be 5MB or smaller.');
+    throw new Error(errs.imageTooLarge);
   }
 
   const imgUrl = URL.createObjectURL(file);
@@ -25,7 +33,7 @@ export async function compressAndStripExif(file: File): Promise<ProcessedImage> 
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Could not decode this image.'));
+      el.onerror = () => reject(new Error(errs.imageDecodeFailed));
       el.src = imgUrl;
     });
 
@@ -38,7 +46,7 @@ export async function compressAndStripExif(file: File): Promise<ProcessedImage> 
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error('Browser canvas is unavailable.');
+      throw new Error(errs.imageCanvasUnavailable);
     }
 
     // White paper fill in case PNG has transparency
@@ -50,7 +58,7 @@ export async function compressAndStripExif(file: File): Promise<ProcessedImage> 
       canvas.toBlob(
         (result) => {
           if (result) resolve(result);
-          else reject(new Error('Image compression failed.'));
+          else reject(new Error(errs.imageCompressFailed));
         },
         'image/jpeg',
         0.78
@@ -58,7 +66,7 @@ export async function compressAndStripExif(file: File): Promise<ProcessedImage> 
     });
 
     if (blob.size > MAX_INPUT_BYTES) {
-      throw new Error('Compressed image still exceeds 5MB. Please pick a smaller image.');
+      throw new Error(errs.imageCompressedTooLarge);
     }
 
     return {

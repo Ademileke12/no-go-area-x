@@ -1,221 +1,457 @@
 import type { Dictionary } from './en.ts';
 
 /**
- * Nigerian Pidgin (pcm) Dictionary
- * NOTE: Strings marked with `/* REVIEW_PCM *\/` are flagged for native-speaker review
- * to keep tone natural, grounded, and street-authentic (zero stiff textbook translations).
+ * Authentic Nigerian Pidgin (pcm) Dictionary
+ * Every visible UI string, stamp, button, prompt, validation message, error,
+ * relative timestamp, and legal notice is written in clear, grounded Nigerian Pidgin.
  */
 export const pcm: Dictionary = {
   brand: {
     name: 'No Go Area X',
-    tagline: 'Say no to poor salary and working environment.', /* REVIEW_PCM */
-    mission: 'Allow people know work environment we no dey safe', /* REVIEW_PCM */
-    streetSignLabel: 'PUBLIC WORKPLACE NOTICE BOARD', /* REVIEW_PCM */
+    tagline: 'Talk no to bad salary and work place wahala.',
+    mission: 'Allow Naija people know work environment wey no safe',
+    streetSignLabel: 'WORKERS PUBLIC NOTICE BOARD',
   },
   nav: {
-    feed: 'Notice Board', /* REVIEW_PCM */
-    post: 'Drop Your Story', /* REVIEW_PCM */
-    terms: 'Rules', /* REVIEW_PCM */
-    takedown: 'Comot Post', /* REVIEW_PCM */
+    feed: 'Work Board',
+    post: 'Drop Your Story',
+    terms: 'House Rules',
+    takedown: 'Comot Post',
     admin: 'Admin',
     switchLang: 'English',
-    darkMode: 'Dark',
+    langSwitchPair: 'English / Pidgin',
+    darkMode: 'Night',
     lightMode: 'Paper',
-    back: 'Go Back', /* REVIEW_PCM */
-    installApp: 'Install App',
+    toggleThemeLight: 'Change go bright paper theme',
+    toggleThemeDark: 'Change go dark ink theme',
+    back: 'Go Back',
+    installApp: 'Put App',
+    primaryNavAria: 'Main navigation',
   },
   legal: {
     persistentNotice:
-      'Na personal experience anonymous people share be dis, no be confirmed fact. No Go Area X no dey back am.', /* REVIEW_PCM */
-    termsTitle: 'House Rules & Terms', /* REVIEW_PCM */
-    takedownTitle: 'Ask Make We Check Or Comot Post', /* REVIEW_PCM */
+      'Na personal experience anonymous people share be dis, no be confirmed fact. No Go Area X no dey back am.',
+    termsTitle: 'House Rules & Terms',
+    takedownTitle: 'Ask Make We Check Or Comot Post',
     takedownIntro:
-      'If any post call person real name, drop phone number, or talk wetin no true, fill dis form make moderators check am.', /* REVIEW_PCM */
-    takedownPostRef: 'Post ID or Workplace Name (optional)', /* REVIEW_PCM */
-    takedownName: 'Your Name or Company', /* REVIEW_PCM */
-    takedownEmail: 'Email Wey We Fit Reach You', /* REVIEW_PCM */
-    takedownReason: 'Explain well why you want make we check or comot dis post', /* REVIEW_PCM */
-    takedownSubmit: 'Send Takedown Request', /* REVIEW_PCM */
-    takedownSuccess: 'We don receive your request. Moderators go look am.', /* REVIEW_PCM */
+      'If any post call person real name, drop phone number, or talk wetin no true, fill dis form make moderators check am.',
+    takedownPostRef: 'Post ID or Workplace Name (if you get am)',
+    takedownPostRefPlaceholder: 'Paste Post ID (e.g. #A1B2C3D4 or full UUID) or workplace name',
+    takedownName: 'Your Name or Company',
+    takedownEmail: 'Email Wey We Fit Reach You',
+    takedownReason: 'Explain well why you want make we check or comot dis post',
+    takedownSubmit: 'Send Comot Post Request',
+    takedownSuccess: 'We don collect your request. Moderators go check am sharp.',
+    takedownValidationError:
+      'Abeg put your name, correct email, and type reach 20 letters explain why we go check am.',
+    takedownSubmitError: 'We no fit send your request right now.',
+    termsSections: {
+      s1Title: '1. Na Wetin Happen To You Direct Only',
+      s1Body:
+        'No Go Area X na public notice board for workers inside Naija to share wetin happen to dem direct about unpaid salary, money cut, and work place wey no safe. Abeg no post amebo, fake story, or wetin person tell you.',
+      s2Title: '2. No Call Person Real Name Or Drop Personal Info',
+      s2Body:
+        'Talk about the workplace, bus stop or area, your work role, and how salary or safety dey. No ever put person phone number, house address, bank details, or call private person full name.',
+      s3Title: '3. How We Protect Your Privacy',
+      s3Body:
+        'You no need account, email, or real name to read or post. We no dey track anybody or store phone fingerprint. Any photo go shrink and wipe GPS/EXIF inside your phone first, and voice note go change pitch and tone before e upload.',
+      s4Title: '4. Community Report & Moderation',
+      s4Body:
+        'Any post or comment wey chop 5 reports from people go hide by itself make human moderators check am. Any boss or person wey e touch fit send Comot Post request anytime.',
+    },
   },
   landing: {
-    kicker: 'Anonymous Naija Workers Notice Board', /* REVIEW_PCM */
-    headline: 'SAY NO TO POOR SALARY AND WORKING ENVIRONMENT.', /* REVIEW_PCM */
+    kicker: 'Anonymous Naija Workers Notice Board',
+    headline: 'TALK NO TO BAD SALARY AND WORK PLACE WAHALA.',
     subcopy:
-      'No account. No real name. Na your story, make e dey heard. Tell Naija people wetin dey sup inside office, warehouse, hospital, or site.', /* REVIEW_PCM */
-    primaryCta: 'Enter Notice Board', /* REVIEW_PCM */
-    secondaryCta: 'Talk Your Own Story', /* REVIEW_PCM */
+      'No account. No real name. Share wetin really dey sup behind closed office doors, warehouse, clinic, and yard across Naija.',
+    primaryCta: 'Check Work Board',
+    secondaryCta: 'Talk Your Own Story',
     statStates: '36 States + FCT',
-    statAnon: 'No Account At All', /* REVIEW_PCM */
-    statVoice: 'Disguised Voice Note', /* REVIEW_PCM */
-    heroAlt: 'Person wey fold hand stand gidigba against bad salary and unsafe work', /* REVIEW_PCM */
+    statAnon: 'No Account At All',
+    statVoice: 'Disguised Voice Notes',
+    heroAlt: 'Person wey fold hand stand gidigba against bad salary and unsafe work',
+    speakUpStamp: 'TALK TRUE',
+    exifWipedTag: 'EXIF / GPS DON WIPE',
+    protectTitle: 'HOW WE DEY HIDE WHO YOU BE',
+    protectBody:
+      'No sign-up, no email, no real name. Your phone go wipe GPS & camera EXIF data comot for photo before upload, and voice note go change pitch and tone straight inside your phone so nobody fit sabi your real voice.',
+    disclaimerTitle: 'PUBLIC NOTICE WARNING',
   },
   languageGate: {
-    question: 'Do you want this page in Pidgin?',
-    subcopy: 'Choose how you wan read and hear No Go Area X. You fit change am anytime.', /* REVIEW_PCM */
+    headerSuffix: 'PICK LANGUAGE',
+    question: 'You wan make dis page dey for Pidgin?',
+    subcopy: 'Choose how you wan read and hear No Go Area X. You fit change am anytime.',
     pidginBtn: 'Pidgin',
     englishBtn: 'English',
-    audioCaptionLabel: 'Voice Notice', /* REVIEW_PCM */
-    replay: 'Play Am Again', /* REVIEW_PCM */
+    audioCaptionLabel: 'Voice Notice',
+    playingBadge: ' — E dey play',
+    replay: 'Play Am Again',
     mute: 'Mute',
     unmute: 'Unmute',
-    continueBtn: 'Carry Go', /* REVIEW_PCM */
-    audioHint: 'Press Pidgin or English up there to hear the welcome voice.', /* REVIEW_PCM */
+    continueBtn: 'Carry Go',
+    audioHint: 'Press Pidgin or English up there to hear the welcome voice.',
   },
   nicknameGate: {
-    title: 'Pick Anonymous Nickname', /* REVIEW_PCM */
-    disclaimer: 'Abeg, no use your real name. Stay anonymous.', /* REVIEW_PCM */
-    helper: '3 to 20 letters. No put full name, phone number, or title like Mr or Chief.', /* REVIEW_PCM */
-    placeholder: 'e.g. OjuelegbaEye24', /* REVIEW_PCM */
-    suggestBtn: 'Give Me Safe Nickname', /* REVIEW_PCM */
-    continueBtn: 'Save Nickname & Enter', /* REVIEW_PCM */
-    skipToFeed: 'Check Notice Board First', /* REVIEW_PCM */
-    currentNickname: 'You dey post as', /* REVIEW_PCM */
-    changeNickname: 'Change', /* REVIEW_PCM */
+    kicker: 'NO ACCOUNT • NOBODY GO KNOW YOU',
+    title: 'Pick Anonymous Nickname',
+    disclaimer: 'Abeg, no use your real name. Stay anonymous.',
+    helper: '3 to 20 letters. No put full name, phone number, or title like Mr or Chief.',
+    placeholder: 'e.g. OjuelegbaEye24',
+    suggestBtn: 'Give Me Safe Nickname',
+    continueBtn: 'Save Nickname & Enter',
+    skipToFeed: 'Check Work Board First',
+    currentNickname: 'You dey post as',
+    changeNickname: 'Change',
+    savedDeviceNote: 'E save only for dis your phone with anonymous ID.',
     errors: {
-      too_short: 'Nickname suppose reach at least 3 letters.', /* REVIEW_PCM */
-      too_long: 'Nickname no fit pass 20 letters.', /* REVIEW_PCM */
-      invalid_chars: 'Use only letters, numbers, dash, or underscore.', /* REVIEW_PCM */
-      real_name_pattern: 'Dis one be like real name. Abeg change am make nobody sabi you.', /* REVIEW_PCM */
-      profanity: 'Abeg comot swear word for your nickname.', /* REVIEW_PCM */
-      contact_info: 'No put phone number or email inside nickname.', /* REVIEW_PCM */
+      too_short: 'Nickname suppose reach at least 3 letters.',
+      too_long: 'Nickname no fit pass 20 letters.',
+      invalid_chars: 'Use only letters, numbers, dash, or underscore.',
+      real_name_pattern: 'Dis one be like real name. Abeg change am make nobody sabi you.',
+      profanity: 'Abeg comot swear word for your nickname.',
+      contact_info: 'No put phone number or email inside nickname.',
     },
   },
   salary: {
-    paid: 'DEM PAY', /* REVIEW_PCM */
-    not_paid: 'NO PAY', /* REVIEW_PCM */
-    paid_late: 'LATE PAY', /* REVIEW_PCM */
-    paid_less: 'HALF PAY', /* REVIEW_PCM */
-    paidDesc: 'Dem pay salary as agreed (but work place no safe)', /* REVIEW_PCM */
-    notPaidDesc: 'Dem no pay you at all or dem dey owe you', /* REVIEW_PCM */
-    paidLateDesc: 'Salary dey come weeks or months late', /* REVIEW_PCM */
-    paidLessDesc: 'Dem cut money or pay less than wetin una agree', /* REVIEW_PCM */
+    paid: 'DEM PAY',
+    not_paid: 'NO PAY',
+    paid_late: 'LATE PAY',
+    paid_less: 'HALF PAY',
+    paidDesc: 'Dem pay salary as agreed (but work place no safe)',
+    notPaidDesc: 'Dem no pay you at all or dem dey owe you',
+    paidLateDesc: 'Salary dey come weeks or months late',
+    paidLessDesc: 'Dem cut money or pay less than wetin una agree',
     perMonth: '/ month',
   },
   wizard: {
-    title: 'Pin Your Workplace Story', /* REVIEW_PCM */
-    stepOf: 'Step {step} of 3',
-    draftSaved: 'We don save your draft for dis phone', /* REVIEW_PCM */
-    clearDraft: 'Clear draft',
-    step1Title: '1. Where You Work?', /* REVIEW_PCM */
-    step2Title: '2. Dem Pay You Well?', /* REVIEW_PCM */
-    step3Title: '3. Yarn Your Story', /* REVIEW_PCM */
-    companyLabel: 'Company or Workplace Name (Optional)', /* REVIEW_PCM */
+    title: 'Pin Your Story For Board',
+    stepOf: 'Step {step} out of 3',
+    draftSaved: 'We don save your draft for dis phone',
+    clearDraft: 'Wipe draft',
+    step1Title: '1. Where You Work?',
+    step2Title: '2. Dem Pay You Well?',
+    step3Title: '3. Yarn Your Story',
+    companyLabel: 'Company or Workplace Name (If You Sabi Am)',
     companyPlaceholder: 'e.g. FastTrack Logistics Yard',
-    locationLabel: 'Address or Bus Stop / Landmark (Must Fill)', /* REVIEW_PCM */
+    locationLabel: 'Address or Bus Stop / Landmark (Must Fill)',
     locationPlaceholder: 'e.g. Oba Akran Avenue, near Guinness bus stop',
-    stateLabel: 'State (Must Pick)', /* REVIEW_PCM */
-    statePlaceholder: 'Pick State', /* REVIEW_PCM */
-    lgaLabel: 'Local Government Area (Must Pick)', /* REVIEW_PCM */
-    lgaPlaceholder: 'Pick LGA', /* REVIEW_PCM */
-    selectStateFirst: 'Pick State first', /* REVIEW_PCM */
-    roleLabel: 'Wetin Be Your Work Role? (Must Fill)', /* REVIEW_PCM */
-    rolePlaceholder: 'e.g. Dispatch Rider, Receptionist, Nurse',
-    salaryStatusLabel: 'Dem No Pay You? Pick Pay Status', /* REVIEW_PCM */
-    salaryAmountLabel: 'Monthly Salary Amount in ₦ (Optional)', /* REVIEW_PCM */
+    stateLabel: 'State (Must Pick)',
+    statePlaceholder: 'Pick State',
+    lgaLabel: 'Local Government Area (Must Pick)',
+    lgaPlaceholder: 'Pick LGA',
+    selectStateFirst: 'Pick State first',
+    roleLabel: 'Wetin Be Your Work Role? (Must Fill)',
+    rolePlaceholder: 'e.g. Dispatch Rider, Front Desk, Nurse',
+    salaryStatusLabel: 'How Pay Be? Pick Pay Status (Must Pick)',
+    salaryAmountLabel: 'Monthly Salary Wey Dem Promise Or Pay for ₦ (Optional)',
     salaryAmountPlaceholder: 'e.g. 90000',
-    modeText: 'Type Story', /* REVIEW_PCM */
-    modeVoice: 'Record Voice Note', /* REVIEW_PCM */
-    storyTextLabel: 'Wetin happen? (50 to 2,000 letters)', /* REVIEW_PCM */
+    modeText: 'Type Story',
+    modeVoice: 'Record Voice Note',
+    storyFormatAria: 'How you wan drop story',
+    storyTextLabel: 'Wetin happen? (50 to 2,000 letters)',
     storyTextPlaceholder:
-      'Explain how the work place dey, safety wahala, or salary matter. Abeg no call person real name or drop phone number.', /* REVIEW_PCM */
-    charCount: '{count} / 2000 letters', /* REVIEW_PCM */
-    minCharsWarning: 'Type reach 50 letters make other workers understand wetin really sup.', /* REVIEW_PCM */
-    photoLabel: 'Optional Photo Proof (Max 5MB)', /* REVIEW_PCM */
-    photoPrivacyNote: 'We go shrink am for your phone and wipe GPS location & camera EXIF before upload.', /* REVIEW_PCM */
-    choosePhoto: 'Add Photo', /* REVIEW_PCM */
-    removePhoto: 'Comot Photo', /* REVIEW_PCM */
-    photoProcessing: 'Dey wipe EXIF & shrink photo...', /* REVIEW_PCM */
+      'Explain how the work place dey, safety wahala, or salary matter. Abeg no call person real name or drop phone number.',
+    charCount: '{count} / 2000 letters',
+    minCharsWarning: 'Type reach 50 letters make other workers understand wetin really sup.',
+    readyStatus: 'E don set',
+    photoLabel: 'Optional Photo Proof (Max 5MB)',
+    photoPrivacyNote: 'We go shrink am for your phone and wipe GPS location & camera EXIF before upload.',
+    choosePhoto: 'Add Photo',
+    removePhoto: 'Comot Photo',
+    photoProcessing: 'Dey wipe EXIF & shrink photo...',
+    exifStrippedMeta: 'EXIF/GPS don wipe • {origKb}KB → {nextKb}KB',
+    imageProcessError: 'We no fit process dis photo.',
+    publishError: 'We no fit pin your story right now.',
+    publishedToast: 'Your warning don pin for the public work board.',
     consentLabel:
-      'Na my own true experience I dey share. I no dey call person real name or accuse anybody without proof.', /* REVIEW_PCM */
-    nextBtn: 'Next Step', /* REVIEW_PCM */
-    prevBtn: 'Go Back', /* REVIEW_PCM */
-    publishBtn: 'Pin Am For Board', /* REVIEW_PCM */
-    publishingBtn: 'Dey Pin Notice...', /* REVIEW_PCM */
+      'Na my own true experience I dey share. I no dey call person real name or accuse anybody without proof.',
+    nextBtn: 'Next Step',
+    prevBtn: 'Go Back',
+    publishBtn: 'Pin Am For Board',
+    publishingBtn: 'Dey Pin Notice...',
+    errors: {
+      locationRequired: 'Abeg put workplace address or nearest bus stop.',
+      stateLgaRequired: 'Abeg pick both State and Local Government Area.',
+      roleRequired: 'Abeg write wetin be your work role.',
+      namedPersonStep1: 'Abeg no call person real name. Put the company or work role instead.',
+      contactOrAbuseStep1: 'Abeg comot phone number, email, or swear words.',
+      salaryStatusRequired: 'Abeg pick one salary status stamp.',
+      salaryAmountInvalid: 'Put correct monthly salary amount for Naira.',
+      storyTooLong: 'Your story no fit pass 2,000 letters.',
+      namedPersonStory:
+        'No call person real name (like Mr/Mrs/Chief + Name). Describe the workplace or role instead.',
+      phoneInStory: 'Comot phone number for your story so you go dey safe.',
+      emailInStory: 'Comot email address for your story.',
+      profanityInStory: 'Abeg comot swear words before you post.',
+      voiceRequired: 'Abeg record and hear your disguised voice note first.',
+      consentRequired: 'Abeg tick the honesty box before you pin your story.',
+      imageInvalidType: 'Na only picture file (JPG, PNG, WebP) we dey accept.',
+      imageTooLarge: 'Photo no fit pass 5MB.',
+      imageDecodeFailed: 'We no fit open dis photo.',
+      imageCanvasUnavailable: 'Browser canvas no dey available.',
+      imageCompressFailed: 'Photo shrink no work.',
+      imageCompressedTooLarge: 'Even after we shrink am, photo still pass 5MB. Pick smaller photo.',
+    },
     voice: {
-      disclaimer: 'We purposefully change your voice so e fit no clear well. Na to protect you.', /* REVIEW_PCM */
-      startBtn: 'Start Recording (Max 2:00)', /* REVIEW_PCM */
-      stopBtn: 'Stop & Change Voice', /* REVIEW_PCM */
-      processing: 'Dey disguise your voice inside your phone...', /* REVIEW_PCM */
-      previewTitle: 'Hear Your Disguised Voice Before You Post', /* REVIEW_PCM */
-      reRecordBtn: 'Delete & Record Again', /* REVIEW_PCM */
-      hardStopNotice: 'Time reach 2:00 — e stop by itself and disguise your voice.', /* REVIEW_PCM */
-      micDenied: 'Browser block microphone. Allow mic or switch go Type Story.', /* REVIEW_PCM */
-      notSupported: 'Dis browser no support voice recording. Abeg switch go Type Story.', /* REVIEW_PCM */
+      disclaimer: 'We purposefully change your voice so e fit no clear well. Na to protect you.',
+      recordingLive: 'E DEY RECORD NOW',
+      readyToRecord: 'READY TO RECORD',
+      localDisguiseHint: 'We dey change pitch and tone straight inside your phone.',
+      startBtn: 'Start Record (Max 2:00)',
+      stopBtn: 'Stop & Change Voice',
+      processing: 'Dey disguise your voice inside your phone...',
+      previewTitle: 'Hear Your Disguised Voice Before You Post',
+      playPreviewBtn: 'Play Disguised Voice',
+      pausePreviewBtn: 'Pause Voice',
+      reRecordBtn: 'Delete & Record Again',
+      hardStopNotice: 'Time reach 2:00 — e stop by itself and disguise your voice.',
+      micDenied: 'Browser block microphone. Allow mic or switch go Type Story.',
+      notSupported: 'Dis browser no support voice recording. Abeg switch go Type Story.',
+      processError: 'We no fit disguise your voice note. Abeg try again.',
     },
   },
   feed: {
-    title: 'Public Notice Board',
-    subtitle: 'True warnings from Naija workers. Thumbs up dey push urgent post go top.', /* REVIEW_PCM */
-    tabTrending: 'Trending',
-    tabLatest: 'Latest',
-    filterToggle: 'Filter',
-    allStates: 'All States',
-    allLgas: 'All LGAs',
-    allPay: 'All Pay Status', /* REVIEW_PCM */
-    resetFilters: 'Clear Filter', /* REVIEW_PCM */
-    pinNewCta: 'Pin Warning', /* REVIEW_PCM */
-    emptyTitle: 'No notice dey for dis filter yet', /* REVIEW_PCM */
-    emptyBody: 'Try another state or pay status, or be the first person to warn people about dis area.', /* REVIEW_PCM */
-    loadMore: 'Load More Notices', /* REVIEW_PCM */
-    loadingMore: 'Dey load more...', /* REVIEW_PCM */
-    endOfBoard: 'You don reach the end of the board.', /* REVIEW_PCM */
-    voiceNoteTag: 'Disguised Voice Note', /* REVIEW_PCM */
-    openPost: 'Read Full Story', /* REVIEW_PCM */
-    workedHerePrompt: 'You don work here before? Talk your own.', /* REVIEW_PCM */
-    workedHereSub: 'Drop your own anonymous yarn make people know if na their normal habit.', /* REVIEW_PCM */
-    commentPlaceholder: 'Yarn wetin you see for here (5 to 800 letters, no real name)...', /* REVIEW_PCM */
-    postCommentBtn: 'Drop Anonymous Comment', /* REVIEW_PCM */
-    needNicknameForComment: 'Abeg set anonymous nickname first before you comment.', /* REVIEW_PCM */
-    commentsHeading: 'Workers Comments', /* REVIEW_PCM */
-    noCommentsYet: 'Nobody don comment yet. You don work here before?', /* REVIEW_PCM */
-    deleteOwn: 'Delete My Own', /* REVIEW_PCM */
-    editPost: 'Edit Your Story', /* REVIEW_PCM */
-    editWindowLeft: 'Edit ({time} remain)', /* REVIEW_PCM */
-    editExpiredNote: '3-hour edit time don pass. Na only admin fit comot post—use Comot Post to request removal.', /* REVIEW_PCM */
-    editedTag: 'Edited', /* REVIEW_PCM */
-    saveEditBtn: 'Save Update', /* REVIEW_PCM */
-    cancelEditBtn: 'Cancel',
-    editSuccessMsg: 'We don update your notice.', /* REVIEW_PCM */
-    shareCopied: 'We don copy link.', /* REVIEW_PCM */
-    offlineBanner: 'No network right now. You fit read saved posts, but you need data to post.', /* REVIEW_PCM */
+    title: 'Workers Notice Board',
+    subtitle: 'True warnings from Naija workers. Thumbs up dey push urgent post go top.',
+    tabTrending: 'Dey Trend',
+    tabLatest: 'Fresh Ones',
+    sortNoticesAria: 'Arrange notices',
+    filterToggle: 'Filter Am',
+    allStates: 'Every State',
+    allLgas: 'Every LGA',
+    allPay: 'Any Pay Status',
+    payStatusLabel: 'How Pay Be',
+    resetFilters: 'Clear Filter',
+    pinNewCta: 'Pin Warning',
+    searchLabel: 'Check company before you apply',
+    searchPlaceholder: 'Type company or workplace name (e.g. FastTrack, Apex)...',
+    searchBtn: 'Find Am',
+    clearSearch: 'Clear Am',
+    searchResultBanner: 'Notices wey match "{query}"',
+    searchEmptyTitle: 'No warning dey for "{query}" yet',
+    searchEmptyBody:
+      'Nobody don pin story for dis company name yet. Check spelling or try search the bus stop or street name.',
+    emptyTitle: 'No notice dey for dis filter yet',
+    emptyBody: 'Try another state or pay status, or be the first person to warn people about dis area.',
+    retryBtn: 'Try Again',
+    loadMore: 'See More Notices',
+    loadingMore: 'Dey load more...',
+    endOfBoard: 'You don reach the end of the board.',
+    voiceNoteTag: 'Disguised Voice Note',
+    openPost: 'Read Full Story',
+    postedByPrefix: 'from',
+    timeJustNow: 'now now',
+    timeMinsAgo: '{n}m pass',
+    timeHrsAgo: '{n}h pass',
+    timeDaysAgo: '{n}d pass',
+    reactAria: 'Thumbs up ({count})',
+    commentsAria: 'Open comments ({count})',
+    shareAria: 'Share dis notice',
+    shareAction: 'Share Am',
+    copyFullId: 'Copy Full ID',
+    postIdCopied: 'We don copy Post ID ({shortId}).',
+    noticeUnavailableTitle: 'Dis notice no dey again',
+    noticeUnavailableBody:
+      'Maybe admin don comot dis notice or e dey hide make moderators check am.',
+    audioUnavailable: 'Voice note no dey available.',
+    voiceSwapEditNote:
+      'You no fit change disguised voice audio after you post am, but you still fit edit company, area, job role, and salary details up there inside the 3-hour window.',
+    loadError: 'We no fit load notices right now.',
+    loadMoreError: 'We no fit load more notices right now.',
+    reactError: 'Thumbs up no save. Check your network.',
+    updateError: 'We no fit update dis notice.',
+    commentsLoadError: 'We no fit load comments.',
+    commentsPostError: 'We no fit drop your comment.',
+    commentsDeleteError: 'We no fit comot your comment.',
+    workedHerePrompt: 'You don work here before? Talk your own.',
+    workedHereSub: 'Drop your own anonymous yarn make people know if na their normal habit.',
+    commentPlaceholder: 'Yarn wetin you see for here (5 to 800 letters, no real name)...',
+    postCommentBtn: 'Drop Anonymous Comment',
+    needNicknameForComment: 'Abeg set anonymous nickname first before you comment.',
+    commentsHeading: 'Workers Comments',
+    noCommentsYet: 'Nobody don comment yet. You don work here before?',
+    deleteOwn: 'Delete My Own',
+    editPost: 'Edit Your Story',
+    editWindowLeft: 'Edit ({time} remain)',
+    editExpiredNote:
+      '3-hour edit time don pass. Na only admin fit comot post—use Comot Post to request removal.',
+    editedTag: 'Don Edit',
+    saveEditBtn: 'Save Update',
+    cancelEditBtn: 'Cancel Am',
+    editSuccessMsg: 'We don update your notice.',
+    shareCopied: 'We don copy link.',
+    offlineBanner: 'No network right now. You fit read saved posts, but you need data to post.',
   },
   report: {
-    button: 'Report',
-    modalTitle: 'Report Dis Notice', /* REVIEW_PCM */
-    commentModalTitle: 'Report Dis Comment', /* REVIEW_PCM */
-    reasonLabel: 'Why you dey report am?', /* REVIEW_PCM */
+    button: 'Report Am',
+    modalTitle: 'Report Dis Notice',
+    commentModalTitle: 'Report Dis Comment',
+    reasonLabel: 'Why you dey report am?',
     reasons: {
-      personal_info: 'E drop person real name, phone number, or house address', /* REVIEW_PCM */
-      defamation: 'E dey attack person directly without proof', /* REVIEW_PCM */
-      hate_or_abuse: 'Hate talk, threat, or bad abuse', /* REVIEW_PCM */
-      spam: 'Spam or advert wey no concern workplace', /* REVIEW_PCM */
-      false_report: 'Clear lie or duplicate post', /* REVIEW_PCM */
-      other: 'Another safety wahala', /* REVIEW_PCM */
+      personal_info: 'E drop person real name, phone number, or house address',
+      defamation: 'E dey attack person directly without proof',
+      hate_or_abuse: 'Hate talk, threat, or bad abuse',
+      spam: 'Spam or advert wey no concern workplace',
+      false_report: 'Clear lie or duplicate post',
+      other: 'Another safety wahala',
     },
-    detailsPlaceholder: 'Add small info for moderators (optional)...', /* REVIEW_PCM */
-    submitBtn: 'Send Report', /* REVIEW_PCM */
-    cancelBtn: 'Cancel',
-    successMsg: 'We don collect your report. Once post reach 5 reports, e go hide automatically.', /* REVIEW_PCM */
-    autoHiddenMsg: 'Dis post don reach 5 reports so e don hide make moderators check am.', /* REVIEW_PCM */
+    detailsPlaceholder: 'Add small info for moderators (optional)...',
+    submitBtn: 'Send Report',
+    cancelBtn: 'Leave Am',
+    submitError: 'We no fit send your report.',
+    successMsg: 'We don collect your report. Once post reach 5 reports, e go hide automatically.',
+    autoHiddenMsg: 'Dis post don reach 5 reports so e don hide make moderators check am.',
+  },
+  pwa: {
+    installModalTitle: 'Put No Go Area X For Phone',
+    closeAria: 'Close',
+    iosStep1Prefix: '1. Press the',
+    iosStep1Strong: 'Share',
+    iosStep1Suffix: 'icon inside Safari.',
+    iosStep2Prefix: '2. Scroll go down press',
+    iosStep2Strong: 'Add to Home Screen',
   },
   admin: {
-    title: 'Admin Review & Stats Desk',
-    subtitle: 'Check visitors, total user posts, flagged posts, and comot post requests.', /* REVIEW_PCM */
+    title: 'Admin Check & Stats Desk',
+    subtitle: 'Check visitors, total user posts, flagged posts, and comot post requests.',
+    commandLedger: 'ADMIN LEDGER',
+    signedInAs: 'You sign in as',
+    refreshBtn: 'Refresh Stats',
+    refreshingBtn: 'Dey Refresh...',
     emailLabel: 'Moderator Email',
     passwordLabel: 'Password',
-    signInBtn: 'Enter Admin Desk', /* REVIEW_PCM */
+    signInBtn: 'Enter Admin Desk',
     signOutBtn: 'Sign Out',
     overviewTab: 'Stats & Visitors',
     postsTab: 'All & Flagged Posts',
-    takedownsTab: 'Comot Post Requests', /* REVIEW_PCM */
-    restoreBtn: 'Put Am Back Live', /* REVIEW_PCM */
-    hideBtn: 'Hide Post',
-    commotBtn: 'Comot Post Forever', /* REVIEW_PCM */
-    commotAndResolveBtn: 'Comot Post & Resolve', /* REVIEW_PCM */
-    hideAndResolveBtn: 'Hide Post & Resolve', /* REVIEW_PCM */
-    resolveBtn: 'Mark Resolved',
-    noTakedowns: 'No comot post request dey yet.', /* REVIEW_PCM */
-    previewNote: 'Preview Mode: Set VITE_SUPABASE_URL & admin JWT role for production.', /* REVIEW_PCM */
+    takedownsTab: 'Comot Post Requests',
+    openCountLabel: '{count} open',
+    restoreBtn: 'Put Am Back Live',
+    hideBtn: 'Hide Dis Post',
+    commotBtn: 'Comot Post Forever',
+    commotAndResolveBtn: 'Comot Post & Resolve',
+    hideAndResolveBtn: 'Hide Post & Resolve',
+    resolveBtn: 'Mark As Done',
+    markReviewedBtn: 'Mark Checked',
+    confirmPermanentCommotBtn: 'Yes, Comot Am Forever',
+    confirmComotForeverBtn: 'Yes, Comot Forever',
+    cancelBtn: 'Cancel Am',
+    noTakedowns: 'No comot post request dey yet.',
+    previewNote: 'Preview Mode: Set VITE_SUPABASE_URL & admin JWT role for production lock.',
+    migrationTitle: 'Turn On Full Cross-Device Visitor & User Stats',
+    migrationBody:
+      'Run the SQL setup inside Supabase SQL Editor to count visitors across all phones and read total anonymous users. Right now e dey show live Postgres post totals + dis browser visitor log.',
+    kpiTotalVisitors: 'Total Visitors',
+    kpiTotalPageViewsSub: '{views} page views · Zero personal info',
+    kpiDailyVisitors: 'Daily Visitors (Today)',
+    kpiVsYesterday: '{delta} pass yesterday ({count})',
+    kpiTotalUsers: 'Total Users',
+    kpiActivePostingUsers: '{count} users wey don post',
+    kpiTotalPosts: 'Total Posts So Far',
+    kpiPostsBreakdownSub: '{live} live · {hidden} hide · +{today} today',
+    dailyChartTitle: 'Daily Visitors (Last 14 Days — WAT)',
+    dailyChartSub: 'Privacy-safe daily unique visits (we no store IP or phone fingerprint).',
+    pastDays: 'Past Days',
+    todayLabel: 'Today',
+    boardPulseTitle: 'Board Pulse & Safety',
+    totalReactions: 'Total Thumbs-Up',
+    totalComments: 'Total Comments',
+    communityReports: 'Community Reports',
+    voiceVsText: 'Voice vs Text Posts',
+    comotRequestsLabel: 'Comot Requests',
+    openLabel: '{count} open',
+    doneLabel: '{count} done',
+    salaryBreakdownTitle: 'Salary Wahala Breakdown',
+    salaryNotPaidLabel: 'NO PAY (Owed Salary)',
+    salaryPaidLateLabel: 'LATE PAY',
+    salaryPaidLessLabel: 'HALF PAY (Cut Money)',
+    salaryPaidLabel: 'DEM PAY (Environment/Safety)',
+    topStatesTitle: 'Top States Wey People Report',
+    noStateData: 'No state data dey yet.',
+    postsCountLabel: '{count} posts',
+    usersPostCountTitle: 'Users Total Post Count So Far',
+    usersPostCountSub:
+      'Anonymous device sessions ranked by how many warnings dem don pin (zero real names).',
+    usersPostsTotalsBadge: '{users} total users · {posts} total posts',
+    noUserPostsYet: 'Nobody don pin post yet.',
+    colNickname: 'Latest Nickname',
+    colAnonId: 'Anon User ID',
+    colTotalPosts: 'Total Posts',
+    colLastPosted: 'Last Post',
+    colAction: 'Action',
+    viewPostsBtn: 'See Posts',
+    extraStatsTitle: 'Extra & Custom Admin Stats',
+    extraStatsSub: 'Pin more live numbers down here or add your own custom stat card.',
+    addCustomStatBtn: '+ Add Custom Stat',
+    closeFormBtn: 'Close Form',
+    customLabelPlaceholder: 'Stat name (e.g. Legal Referrals)',
+    customValuePlaceholder: 'Value (e.g. 14 or 85%)',
+    customNotePlaceholder: 'Short note (optional)',
+    saveBtn: 'Save',
+    extraMetrics: {
+      voiceShareLabel: 'Voice Note Share',
+      voiceShareSub: '{voice} voice · {text} text',
+      photoShareLabel: 'Posts With Photo Proof',
+      photoShareSub: '{pct}% of all posts',
+      avgSalaryLabel: 'Avg Salary Reported',
+      avgSalarySub: 'Monthly ₦ where person put am',
+      autoHiddenLabel: 'Auto-Hide (5+ Reports)',
+      autoHiddenSub: '{hidden} total hidden posts',
+      avgReactionsLabel: 'Avg Thumbs-Up / Post',
+      avgReactionsSub: '{total} total thumbs-up',
+      avgCommentsLabel: 'Avg Comments / Post',
+      avgCommentsSub: '{total} total comments',
+      posts7dLabel: 'Posts (Last 7 Days)',
+      posts7dSub: '{today} pin today',
+    },
+    takedownsIntro:
+      'Check full request details from Comot Post form and hide or comot the matched post forever.',
+    filterOpen: 'open',
+    filterAll: 'all',
+    filterResolved: 'resolved',
+    requesterLabel: 'Person Wey Send Am',
+    postRefSubmitted: 'Post Reference Wey Dem Put',
+    notSpecified: 'Dem no put am',
+    reasonSubmittedTitle: 'Why Dem Say Make We Comot Am',
+    matchedPostPrefix: 'MATCHED POST #{id}',
+    authorLabel: 'Author',
+    postsTotalLabel: '{count} posts total',
+    roleLabel: 'Work Role',
+    reportsLabel: 'Reports',
+    voiceAttachmentBracket: '[Disguised Voice Note Attachment]',
+    noAutoMatchHint:
+      'No active post match dis reference automatically (maybe e don comot or you need search am manually).',
+    searchInPostsBtn: 'Find Am For Posts Tab',
+    postsSearchPlaceholder:
+      'Search with Post ID (#A1B2C3D4 or full UUID), company, state, or nickname...',
+    postsFilterAll: 'All',
+    postsFilterLive: 'Live',
+    postsFilterHidden: 'Hidden',
+    postsFilterFlagged: 'Flagged',
+    noPostsMatched: 'No post match wetin you search or filter.',
+    postedByLabel: 'From',
+    postSingular: 'post',
+    postPlural: 'posts',
+    totalWord: 'total',
+    signInFailed: 'Sign-in no work.',
+    copiedPostIdToast: 'We don copy full Post ID (#{shortId}).',
+    postStatusUpdatedToast: 'Post #{shortId} don change to {status}.',
+    postStatusUpdateError: 'We no fit update post status.',
+    commotAndResolveToast: 'We don comot Post #{shortId} forever & mark request as done.',
+    commotToast: 'We don comot Post #{shortId} forever.',
+    commotError: 'We no fit comot dis post.',
+    hideAndResolveToast: 'Post #{shortId} don hide & request don resolve.',
+    hideError: 'We no fit hide dis post.',
+    takedownUpdatedToast: 'Request don mark as {status}.',
+    takedownUpdateError: 'We no fit update dis request.',
+    customStatAddedToast: 'We don add custom stat card to your admin ledger.',
+    customStatSaveError: 'We no fit save custom stat.',
+    customStatRemovedToast: 'We don comot custom stat card.',
+    removeStatAria: 'Comot {label}',
+    statusPublished: 'live',
+    statusHidden: 'hide',
+    takedownReviewed: 'don check',
+    takedownResolved: 'don solve',
   },
 };

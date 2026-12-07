@@ -43,11 +43,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({
     try {
       const res = await submitReport(
         { target_type: targetType, target_id: targetId, reason, details },
-        uid
+        uid,
+        lang
       );
       onReported(res.autoHidden);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not submit report.');
+      setError(err instanceof Error ? err.message : dict.report.submitError);
     } finally {
       setSubmitting(false);
     }
@@ -60,7 +61,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       aria-labelledby="report-modal-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/70 p-3 sm:p-4"
     >
-      <div className="card-notice w-full max-w-md overflow-hidden">
+      <div className="card-notice w-full max-w-md max-h-[90dvh] overflow-y-auto">
         <div className="bg-warning-red text-paper px-4 py-3.5 border-b-2 border-ink flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ReportIcon size={20} />

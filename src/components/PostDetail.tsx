@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import type { Language, Post, SalaryStatus } from '../types/index.ts';
-import { getDictionary } from '../i18n/index.ts';
+import { formatTemplate, getDictionary } from '../i18n/index.ts';
 import { getLgasForState, NIGERIAN_STATES } from '../data/nigeriaLocations.ts';
 import {
   fetchPostById,
@@ -128,13 +128,14 @@ export const PostDetail: React.FC<PostDetailProps> = ({
           monthly_salary_ngn: Number.isFinite(parsedAmount) ? parsedAmount : null,
           story_text: post.story_type === 'text' ? editStoryText : post.story_text,
         },
-        uid
+        uid,
+        lang
       );
       setPost(updated);
       setIsEditing(false);
       onNotify(dict.feed.editSuccessMsg);
     } catch (err) {
-      setEditError(err instanceof Error ? err.message : 'Could not update notice.');
+      setEditError(err instanceof Error ? err.message : dict.feed.updateError);
     } finally {
       setSavingEdit(false);
     }
@@ -156,7 +157,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
     );
 
     try {
-      await togglePostReaction(post.id, uid, currentlyReacted);
+      await togglePostReaction(post.id, uid, currentlyReacted, lang);
     } catch {
       setPost((prev) =>
         prev
@@ -167,7 +168,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
             }
           : prev
       );
-      onNotify('Could not update reaction.');
+      onNotify(dict.feed.reactError);
     }
   };
 
@@ -193,7 +194,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
     if (!post) return;
     try {
       await navigator.clipboard.writeText(post.id);
-      onNotify(`Post ID copied (${formatShortPostId(post.id)}).`);
+      onNotify(formatTemplate(dict.feed.postIdCopied, { shortId: formatShortPostId(post.id) }));
     } catch {
       onNotify(`Post ID: ${post.id}`);
     }
@@ -219,9 +220,9 @@ export const PostDetail: React.FC<PostDetailProps> = ({
           <span>{dict.nav.back}</span>
         </button>
         <div className="card-notice p-6">
-          <p className="font-signage text-lg">Notice unavailable</p>
+          <p className="font-signage text-lg">{dict.feed.noticeUnavailableTitle}</p>
           <p className="text-sm text-ink-muted dark:text-ink-dark-muted mt-1">
-            This notice may have been removed by an admin or hidden pending moderation review.
+            {dict.feed.noticeUnavailableBody}
           </p>
         </div>
       </section>
@@ -244,11 +245,11 @@ export const PostDetail: React.FC<PostDetailProps> = ({
       </div>
 
       {/* Main Notice Sheet */}
-      <article className="card-notice relative pt-7 pb-5 px-5 sm:px-7 space-y-5">
+      <article className="card-notice relative pt-7 pb-5 px-4 sm:px-7 space-y-5">
         <NoticePinAccent variant="pin" />
 
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1.5">
+          <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-muted dark:text-ink-dark-muted">
               <LocationPinIcon size={15} className="text-nigeria-green dark:text-danfo" />
               <span>{post.state}</span>
@@ -256,7 +257,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
               <span>{post.lga}</span>
               <span aria-hidden="true">·</span>
               <time dateTime={post.created_at} className="tabular-nums">
-                {formatRelativeTime(post.created_at)}
+                {formatRelativeTime(post.created_at, lang)}
               </time>
               {post.edited_at && (
                 <>
@@ -275,15 +276,15 @@ export const PostDetail: React.FC<PostDetailProps> = ({
                 onClick={handleCopyPostId}
                 className="text-xs font-bold underline underline-offset-2 text-nigeria-green dark:text-danfo hover:opacity-80 cursor-pointer"
               >
-                Copy Full ID
+                {dict.feed.copyFullId}
               </button>
             </div>
 
-            <h1 className="font-signage text-2xl sm:text-3xl leading-tight text-ink dark:text-paper">
+            <h1 className="font-signage text-xl sm:text-3xl leading-tight text-ink dark:text-paper break-words">
               {post.company_name || post.location_address}
             </h1>
             {post.company_name && (
-              <p className="text-sm font-medium text-ink-muted dark:text-ink-dark-muted">
+              <p className="text-sm font-medium text-ink-muted dark:text-ink-dark-muted break-words">
                 {post.location_address}
               </p>
             )}
@@ -487,7 +488,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
               </div>
             ) : (
               <p className="text-xs font-semibold text-ink-muted dark:text-ink-dark-muted">
-                Disguised voice audio cannot be swapped after publishing, but you can still update your workplace, location, role, and pay details above within the 3-hour window.
+                {dict.feed.voiceSwapEditNote}
               </p>
             )}
 
@@ -521,7 +522,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
                   <audio src={post.audio_url} controls className="w-full" />
                 ) : (
                   <p className="text-sm text-ink-muted dark:text-ink-dark-muted">
-                    Audio clip unavailable.
+                    {dict.feed.audioUnavailable}
                   </p>
                 )}
                 <p className="text-xs text-ink-muted dark:text-ink-dark-muted">
@@ -529,7 +530,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
                 </p>
               </div>
             ) : (
-              <p className="text-base leading-relaxed text-ink/95 dark:text-paper/95 whitespace-pre-wrap">
+              <p className="text-[15px] sm:text-base leading-relaxed text-ink/95 dark:text-paper/95 whitespace-pre-wrap break-words">
                 {post.story_text}
               </p>
             )}
@@ -602,7 +603,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({
               className="min-h-[44px] px-3.5 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] inline-flex items-center gap-1.5 text-xs font-signage uppercase hover:bg-danfo hover:text-ink transition-colors"
             >
               <ShareIcon size={16} />
-              <span>Share</span>
+              <span>{dict.feed.shareAction}</span>
             </button>
 
             <button
