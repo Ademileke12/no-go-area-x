@@ -47,14 +47,20 @@ export const isTurnstileConfigured = Boolean(turnstileSiteKey);
 
 export type TurnstileFailure = 'expired' | 'failed';
 
-/** Raised when the user never completes the challenge, or the token lapses. */
+/**
+ * Raised when the user never completes the challenge, or the token lapses.
+ * `code` carries Turnstile's own error code (e.g. 400020 = invalid sitekey)
+ * so a misconfigured key is diagnosable from the message the user sees.
+ */
 export class TurnstileChallengeError extends Error {
   readonly failure: TurnstileFailure;
+  readonly code: string | undefined;
 
-  constructor(failure: TurnstileFailure, message: string) {
+  constructor(failure: TurnstileFailure, message: string, code?: string) {
     super(message);
     this.name = 'TurnstileChallengeError';
     this.failure = failure;
+    this.code = code;
   }
 }
 
@@ -176,8 +182,13 @@ export async function getTurnstileToken(
         callback: (token: string) => finish(() => resolve(token)),
         'expired-callback': () =>
           finish(() => reject(new TurnstileChallengeError('expired', 'Turnstile token expired.'))),
-        'error-callback': () =>
-          finish(() => reject(new TurnstileChallengeError('failed', 'Turnstile error.'))),
+        // Turnstile hands us its own code (400020 = invalid sitekey, 400021 =
+        // hostname mismatch, 400070 = widget disabled). Carry it through so a
+        // bad key is visible in the message the user actually sees.
+        'error-callback': (code: string) =>
+          finish(() =>
+            reject(new TurnstileChallengeError('failed', `Turnstile error ${code}`, code))
+          ),
       });
     });
   } finally {

@@ -41,14 +41,22 @@ async function mintCaptchaToken(lang: Language, action: string): Promise<string 
       ),
     });
   } catch (err) {
-    const expired = err instanceof TurnstileChallengeError && err.failure === 'expired';
+    const isTurnstile = err instanceof TurnstileChallengeError;
+    const expired = isTurnstile && err.failure === 'expired';
+    // Surface Turnstile's own code (400020 invalid sitekey, 400021 hostname
+    // mismatch, 400070 disabled) so a bad key is obvious without devtools.
+    const detail = isTurnstile && err.code ? ` (Turnstile error ${err.code})` : '';
     throw new Error(
       expired
-        ? pickMsg(lang, 'The captcha expired. Please try again.', 'Captcha don expire. Abeg try again.')
+        ? pickMsg(
+            lang,
+            `The captcha expired${detail}. Please try again.`,
+            `Captcha don expire${detail}. Abeg try again.`
+          )
         : pickMsg(
             lang,
-            'We could not verify the captcha. Please try again.',
-            'We no fit confirm the captcha. Abeg try again.'
+            `We could not verify the captcha${detail}. Please try again.`,
+            `We no fit confirm the captcha${detail}. Abeg try again.`
           )
     );
   }
