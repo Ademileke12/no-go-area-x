@@ -8,10 +8,10 @@
 //   * signInWithPassword()  -> the admin desk (signInAdmin)
 //
 // The widget is rendered on demand into a small corner host so neither flow has
-// to own widget lifecycle state. It is normally invisible (Turnstile solves it
-// silently in well under a second) and only shows a checkbox if Cloudflare
-// decides a click is required. Tokens are single use and expire after 5 minutes,
-// so a fresh one is minted for every attempt and never cached.
+// to own widget lifecycle state. It is painted with appearance: 'always' so the
+// check is visible to the user instead of solving silently in the background.
+// Tokens are single use and expire after 5 minutes, so a fresh one is minted for
+// every attempt and never cached.
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
@@ -168,9 +168,9 @@ export async function getTurnstileToken(
 
       widgetId = window.turnstile!.render(widget, {
         sitekey: turnstileSiteKey,
-        // Invisible unless Cloudflare decides it actually needs a click, so the
-        // usual cost of a sign-in is a sub-second silent check.
-        appearance: 'interaction-only',
+        // Always paint the widget so the check is visible and verifiable, rather
+        // than solving silently in the background with no feedback at all.
+        appearance: 'always',
         theme: 'auto',
         action: options.action,
         callback: (token: string) => finish(() => resolve(token)),
