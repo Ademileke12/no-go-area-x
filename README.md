@@ -40,7 +40,9 @@ Without Supabase environment variables configured, the app runs in a schema-fait
    ```bash
    supabase db push
    ```
-4. *(Optional)* Seed sample Nigerian reports using `supabase/seed.sql` after creating one anonymous session.
+4. *(Optional)* Seed sample Nigerian reports:
+   - `supabase/seed_stories.sql` — **recommended**: 10 production-ready stories + 5 comments with fixed IDs, safe to re-run, needs no existing user.
+   - `supabase/seed.sql` — smaller dev seed that reuses an existing `auth.users` row.
 5. Deploy the Edge Functions for rate limiting, moderation, image verification, and private media signed URLs:
    ```bash
    supabase secrets set ALLOWED_ORIGIN=https://your-domain.ng
@@ -50,8 +52,28 @@ Without Supabase environment variables configured, the app runs in a schema-fait
    ```
 6. Create a moderator account in **Authentication → Users** and assign `{"role": "admin"}` in that user's `raw_app_meta_data` so they can sign in at `/admin` (or `#admin`).
 7. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env` (or in your hosting dashboard).
+8. Enable CAPTCHA (see below).
 
-### 3. Add Pre-Recorded Welcome Voice Clips (Optional)
+### 3. Enable CAPTCHA with Cloudflare Turnstile
+
+Supabase's CAPTCHA protection rejects any sign-in that arrives without a captcha
+token. The app mints one automatically for both credential flows — the admin
+password sign-in and the anonymous session created when a first-time visitor
+posts — but it needs a **site key** to render the widget:
+
+1. Create a Turnstile site at [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
+   (widgets mode, domain = your deployed origin). Copy the **Site key**.
+2. In Supabase: **Authentication → Attack Protection → Enable CAPTCHA protection**
+   → provider **Cloudflare Turnstile** → paste the **Secret key** → save.
+3. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the *site* key, never the secret) in
+   `.env` locally and in Vercel under **Settings → Environment Variables**, then redeploy.
+
+If the site key is missing the app still works while Supabase CAPTCHA is off;
+once CAPTCHA is on and the key is missing, sign-ins fail with Supabase's
+`no captcha_token found` error. The challenge card only appears at the moment
+credentials are requested and each attempt gets a fresh, single-use token.
+
+### 4. Add Pre-Recorded Welcome Voice Clips (Optional)
 
 Drop compressed mono MP3 clips into:
 - `public/audio/welcome-pcm.mp3`
@@ -59,11 +81,11 @@ Drop compressed mono MP3 clips into:
 
 Until uploaded, the Language Gate uses a Web Speech synthesis fallback triggered strictly on the user's button click (zero autoplay).
 
-### 4. Deploy to Vercel or Netlify
+### 5. Deploy to Vercel or Netlify
 
 - **Build command**: `npm run build`
 - **Output directory**: `dist`
-- **Environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `VITE_APP_URL`
+- **Environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `VITE_APP_URL`
 - Add an SPA rewrite rule (`/* -> /index.html`) so direct `/admin` links resolve cleanly.
 
 ---

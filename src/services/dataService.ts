@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase.ts';
+import { getTurnstileToken, isTurnstileConfigured, TurnstileChallengeError } from '../lib/turnstile.ts';
 import { moderateContent, validateNickname } from '../lib/moderation.ts';
 import { SEED_COMMENTS, SEED_POSTS } from '../data/seedPosts.ts';
 import type {
@@ -21,6 +22,36 @@ import type {
 
 function pickMsg(lang: Language, enText: string, pcmText: string): string {
   return lang === 'pcm' ? pcmText : enText;
+}
+
+/**
+ * Mint a fresh Cloudflare Turnstile token for a Supabase auth request.
+ * Returns null when no site key is provisioned (Supabase CAPTCHA off), and
+ * raises a human-readable error when the challenge is failed or expires.
+ */
+async function mintCaptchaToken(lang: Language, action: string): Promise<string | null> {
+  if (!isTurnstileConfigured) return null;
+  try {
+    return await getTurnstileToken({
+      action,
+      label: pickMsg(
+        lang,
+        'Quick check — confirm you are human to continue.',
+        'Small check — confirm say na human you be before you go on.'
+      ),
+    });
+  } catch (err) {
+    const expired = err instanceof TurnstileChallengeError && err.failure === 'expired';
+    throw new Error(
+      expired
+        ? pickMsg(lang, 'The captcha expired. Please try again.', 'Captcha don expire. Abeg try again.')
+        : pickMsg(
+            lang,
+            'We could not verify the captcha. Please try again.',
+            'We no fit confirm the captcha. Abeg try again.'
+          )
+    );
+  }
 }
 
 const STORAGE_KEYS = {
@@ -210,9 +241,21 @@ async function requireSupabaseAuthUid(lang: Language = 'en'): Promise<string> {
   if (sessionData.session?.user?.id) {
     return sessionData.session.user.id;
   }
-  const { data, error } = await supabase.auth.signInAnonymously();
+  const captchaToken = await mintCaptchaToken(lang, 'anonymous_sign_in');
+  const { data, error } = await supabase.auth.signInAnonymously(
+    captchaToken ? { options: { captchaToken } } : undefined
+  );
   if (error || !data.user?.id) {
     const msg = error?.message || '';
+    if (/captcha/i.test(msg)) {
+      throw new Error(
+        pickMsg(
+          lang,
+          'Captcha verification failed. Please try posting again.',
+          'Captcha no work. Abeg try post again.'
+        )
+      );
+    }
     if (/anonymous/i.test(msg) || /disabled/i.test(msg)) {
       throw new Error(
         pickMsg(
@@ -1364,9 +1407,24 @@ export async function signInAdmin(
   lang: Language = 'en'
 ): Promise<{ email: string }> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const captchaToken = await mintCaptchaToken(lang, 'admin_sign_in');
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
     if (error || !data.user) {
-      throw new Error(error?.message || pickMsg(lang, 'Admin sign-in failed.', 'Admin sign-in fail.'));
+      const msg = error?.message || '';
+      if (/captcha/i.test(msg)) {
+        throw new Error(
+          pickMsg(
+            lang,
+            'Captcha verification failed. Please try signing in again.',
+            'Captcha no work. Abeg try sign in again.'
+          )
+        );
+      }
+      throw new Error(msg || pickMsg(lang, 'Admin sign-in failed.', 'Admin sign-in fail.'));
     }
     const role = (data.user.app_metadata as Record<string, unknown> | undefined)?.role;
     if (role !== 'admin') {
