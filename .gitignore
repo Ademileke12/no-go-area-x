@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# bun.lock is the committed source of truth — Vercel installs with bun. Keeping
+# npm's lockfile out of the repo stops CI from switching package managers (and
+# npm then needs the legacy-peer-deps setting in .npmrc, see that file).
+package-lock.json
