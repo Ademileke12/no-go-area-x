@@ -56,7 +56,6 @@ export const en = {
       s4Body:
         'Any post or comment receiving 5 community reports is automatically hidden pending human review. Employers or affected parties may also file a formal review or takedown request at any time.',
     },
-    supportEmail: 'support@nogoareax.com',
     termsAcceptBannerTitle: 'Welcome to No Go Area X',
     termsAcceptBannerBody:
       'By continuing to use this notice board, you agree to our Community Rules & Terms and Privacy Policy.',
@@ -83,8 +82,7 @@ export const en = {
     },
     contactTitle: 'Contact Support & Report Abuse',
     contactIntro:
-      'Have a question, need help, or want to report abuse directly to the team? Send a message below to reach our admin desk, or email us directly.',
-    contactDirectEmailLabel: 'Direct Support Email',
+      'Have a question, need help, or want to report abuse directly to the team? Send a message below to reach our admin desk.',
     contactTopicLabel: 'What is this about?',
     contactTopics: {
       support: 'General Support / Question',

@@ -523,17 +523,9 @@ export default function App() {
       <footer className="mt-10 bg-paper dark:bg-paper-dark border-t-2 border-ink dark:border-paper/80">
         <NigerianDivider variant="danfo" />
         <div className="mx-auto max-w-6xl px-4 py-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm font-semibold text-ink/90 dark:text-paper/90 max-w-3xl">
-              {dict.legal.persistentNotice}
-            </p>
-            <a
-              href={`mailto:${dict.legal.supportEmail}`}
-              className="min-h-[48px] px-3.5 py-2 inline-flex items-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-xs sm:text-sm font-bold hover:bg-danfo hover:text-ink transition-colors"
-            >
-              {dict.legal.supportEmail}
-            </a>
-          </div>
+          <p className="text-xs sm:text-sm font-semibold text-ink/90 dark:text-paper/90 max-w-3xl">
+            {dict.legal.persistentNotice}
+          </p>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-ink/15 dark:border-paper/15 text-xs sm:text-sm font-bold">
             <span className="font-signage text-nigeria-green dark:text-danfo inline-flex flex-wrap items-center gap-1.5">

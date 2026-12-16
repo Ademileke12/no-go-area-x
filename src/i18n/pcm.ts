@@ -63,7 +63,6 @@ export const pcm: Dictionary = {
       s4Body:
         'Any post or comment wey chop 5 reports from people go hide by itself make human moderators check am. Any boss or person wey e touch fit send Comot Post request anytime.',
     },
-    supportEmail: 'support@nogoareax.com',
     termsAcceptBannerTitle: 'Welcome to No Go Area X',
     termsAcceptBannerBody:
       'As you dey use dis notice board, you agree to our House Rules & Terms and Privacy Policy.',
@@ -90,8 +89,7 @@ export const pcm: Dictionary = {
     },
     contactTitle: 'Reach Support & Report Abuse',
     contactIntro:
-      'You get question, need help, or wan report abuse straight to our team? Send message below go admin desk, or email us direct.',
-    contactDirectEmailLabel: 'Direct Support Email',
+      'You get question, need help, or wan report abuse straight to our team? Send message below go admin desk.',
     contactTopicLabel: 'Wetin dis message be about?',
     contactTopics: {
       support: 'General Support / Question',

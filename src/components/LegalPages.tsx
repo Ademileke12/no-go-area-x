@@ -167,34 +167,25 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t-2 border-ink/15 dark:border-paper/15 flex flex-wrap items-center justify-between gap-3">
-          <a
-            href={`mailto:${dict.legal.supportEmail}`}
-            className="min-h-[48px] px-4 py-2 inline-flex items-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-sm font-bold hover:bg-danfo hover:text-ink transition-colors"
-          >
-            {dict.legal.supportEmail}
-          </a>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {onOpenTerms && (
-              <button
-                type="button"
-                onClick={onOpenTerms}
-                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-sm font-bold hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
-              >
-                {dict.legal.termsReadBtn}
-              </button>
-            )}
-            {onOpenContact && (
-              <button
-                type="button"
-                onClick={onOpenContact}
-                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-sm font-bold hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
-              >
-                {dict.nav.contact}
-              </button>
-            )}
-          </div>
+        <div className="pt-4 border-t-2 border-ink/15 dark:border-paper/15 flex flex-wrap items-center justify-end gap-2">
+          {onOpenTerms && (
+            <button
+              type="button"
+              onClick={onOpenTerms}
+              className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-sm font-bold hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
+            >
+              {dict.legal.termsReadBtn}
+            </button>
+          )}
+          {onOpenContact && (
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/80 rounded-[4px] text-sm font-bold hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
+            >
+              {dict.nav.contact}
+            </button>
+          )}
         </div>
       </div>
     </section>
@@ -261,18 +252,6 @@ export const ContactPage: React.FC<LegalPageProps> = ({ lang, onBack }) => {
         <p className="text-sm sm:text-base text-ink-muted dark:text-ink-dark-muted">
           {dict.legal.contactIntro}
         </p>
-
-        <div className="border-2 border-ink dark:border-paper/75 bg-paper-warm dark:bg-paper-dark-raised p-4 rounded-[4px] flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-signage uppercase tracking-wide text-ink-muted dark:text-ink-dark-muted">
-            {dict.legal.contactDirectEmailLabel}
-          </span>
-          <a
-            href={`mailto:${dict.legal.supportEmail}`}
-            className="min-h-[48px] px-4 py-2 inline-flex items-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-danfo text-ink font-bold text-sm hover:bg-danfo-dark transition-colors"
-          >
-            {dict.legal.supportEmail}
-          </a>
-        </div>
 
         <NigerianDivider variant="adire" />
 
