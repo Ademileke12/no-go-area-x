@@ -50,7 +50,6 @@ export const Landing: React.FC<LandingProps> = ({
         {/* Left: Core Message & Primary Actions */}
         <div className="lg:col-span-7 min-w-0 space-y-6">
           <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-nigeria-green dark:text-danfo">
-            <span className="inline-block w-2 h-2 rounded-full bg-nigeria-green dark:bg-danfo" />
             <span>{dict.landing.kicker}</span>
             <span className="text-ink-muted dark:text-ink-dark-muted">·</span>
             <span className="text-ink-muted dark:text-ink-dark-muted">
