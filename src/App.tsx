@@ -6,7 +6,6 @@ import { Landing } from './components/Landing.tsx';
 import { LanguageGate } from './components/LanguageGate.tsx';
 import { NicknameGate } from './components/NicknameGate.tsx';
 import { OfflineBanner, PWAInstallButton } from './components/PWAControls.tsx';
-import { NigerianDivider } from './components/patterns/NigerianPatterns.tsx';
 import { CloseIcon, MenuIcon, MoonIcon, NoGoAreaMark, SunIcon } from './components/icons/CustomIcons.tsx';
 
 const Feed = lazy(() => import('./components/Feed.tsx').then((m) => ({ default: m.Feed })));
@@ -145,25 +144,15 @@ export default function App() {
   };
 
   const handleEnterFromLanding = (intent: 'feed' | 'wizard') => {
-    if (!hasChosenLang) {
-      setAfterLangTarget(intent === 'wizard' ? 'wizard' : 'nickname');
-      navigate('language');
-      return;
-    }
-    if (intent === 'wizard') {
-      if (!nickname) {
-        setAfterNicknameTarget('wizard');
-        navigate('nickname');
-      } else {
-        navigate('wizard');
-      }
+    if (intent === 'feed') {
+      navigate('feed');
       return;
     }
     if (!nickname) {
-      setAfterNicknameTarget('feed');
+      setAfterNicknameTarget('wizard');
       navigate('nickname');
     } else {
-      navigate('feed');
+      navigate('wizard');
     }
   };
 
@@ -215,7 +204,7 @@ export default function App() {
       <OfflineBanner lang={lang} />
 
       {/* Clean Single-Row 3-Zone Top Bar + Mobile Quick Nav */}
-      <header className="sticky top-0 z-30 bg-paper dark:bg-ink border-b-2 border-ink dark:border-paper/80">
+      <header className="sticky top-0 z-30 bg-paper/95 dark:bg-ink/95 backdrop-blur-xs border-b border-ink/20 dark:border-paper/20">
         <div className="mx-auto max-w-6xl px-3 sm:px-4 min-h-[60px] py-1.5 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
@@ -411,8 +400,10 @@ export default function App() {
           {route === 'landing' && (
             <Landing
               lang={lang}
+              uid={uid}
               onEnterBoard={() => handleEnterFromLanding('feed')}
               onShareStory={() => handleEnterFromLanding('wizard')}
+              onOpenPost={handleOpenPost}
             />
           )}
 
@@ -520,8 +511,7 @@ export default function App() {
       </main>
 
       {/* Persistent Legal Notice & Quiet Street Footer */}
-      <footer className="mt-10 bg-paper dark:bg-paper-dark border-t-2 border-ink dark:border-paper/80">
-        <NigerianDivider variant="danfo" />
+      <footer className="mt-12 bg-paper dark:bg-paper-dark border-t border-ink/20 dark:border-paper/20">
         <div className="mx-auto max-w-6xl px-4 py-6 space-y-4">
           <p className="text-xs sm:text-sm font-semibold text-ink/90 dark:text-paper/90 max-w-3xl">
             {dict.legal.persistentNotice}
@@ -593,33 +583,37 @@ export default function App() {
         <aside
           role="region"
           aria-label={dict.legal.termsAcceptBannerTitle}
-          className="sticky bottom-0 z-40 border-t-2 border-ink dark:border-paper/85 bg-danfo text-ink px-4 py-3.5 shadow-[0_-4px_0px_#121212]"
+          className="sticky bottom-0 z-40 border-t-2 border-ink/80 dark:border-paper/60 bg-paper dark:bg-paper-dark text-ink dark:text-paper px-4 py-3.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
         >
           <div className="mx-auto max-w-6xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5 text-xs sm:text-sm">
-              <p className="font-signage uppercase tracking-wide">{dict.legal.termsAcceptBannerTitle}</p>
-              <p className="font-semibold text-ink/90">{dict.legal.termsAcceptBannerBody}</p>
+              <p className="font-signage uppercase tracking-wide text-nigeria-green dark:text-danfo">
+                {dict.legal.termsAcceptBannerTitle}
+              </p>
+              <p className="font-medium text-ink/85 dark:text-paper/85">
+                {dict.legal.termsAcceptBannerBody}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => navigate('terms')}
-                className="min-h-[48px] px-4 py-2 border-2 border-ink rounded-[4px] bg-paper text-ink text-xs sm:text-sm font-bold hover:bg-paper-warm transition-colors cursor-pointer"
+                className="min-h-[48px] px-4 py-2 border border-ink/40 dark:border-paper/40 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-ink dark:text-paper text-xs sm:text-sm font-bold hover:border-ink dark:hover:border-paper transition-colors cursor-pointer"
               >
                 {dict.legal.termsReadBtn}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('privacy')}
-                className="min-h-[48px] px-4 py-2 border-2 border-ink rounded-[4px] bg-paper text-ink text-xs sm:text-sm font-bold hover:bg-paper-warm transition-colors cursor-pointer"
+                className="min-h-[48px] px-4 py-2 border border-ink/40 dark:border-paper/40 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-ink dark:text-paper text-xs sm:text-sm font-bold hover:border-ink dark:hover:border-paper transition-colors cursor-pointer"
               >
                 {dict.legal.privacyReadBtn}
               </button>
               <button
                 type="button"
                 onClick={handleAcceptTerms}
-                className="btn-signage min-h-[48px] px-5 py-2 bg-nigeria-green text-paper text-xs sm:text-sm"
+                className="btn-signage min-h-[48px] px-5 py-2 bg-nigeria-green hover:bg-nigeria-green-dark text-paper text-xs sm:text-sm"
               >
                 {dict.legal.termsAcceptBtn}
               </button>
