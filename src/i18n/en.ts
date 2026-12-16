@@ -45,16 +45,16 @@ export const en = {
     termsSections: {
       s1Title: '1. Anonymous Firsthand Accounts Only',
       s1Body:
-        'No Go Area X is a public notice board for workers in Nigeria to share firsthand experiences regarding unpaid salaries, wage deductions, and unsafe working conditions. Do not post rumors, fabricated claims, or secondhand gossip.',
+        'No Go Area X is a public notice board for workers in Nigeria to share firsthand experiences regarding unpaid salaries, wage deductions, and unsafe working conditions. Do not post rumors, fabricated claims, or secondhand gossip. Any post found to contain false or fabricated information will be taken down.',
       s2Title: '2. No Naming Private Individuals or Doxxing',
       s2Body:
         'Describe the workplace, location, job role, and pay/safety conditions. Never include personal phone numbers, private home addresses, bank details, or target private individuals by full name.',
       s3Title: '3. Privacy & Data Minimization',
       s3Body:
         'We do not require accounts, emails, or real names to read or post. We store no tracking analytics or device fingerprints. Images are compressed and stripped of EXIF/GPS metadata on your device, and voice notes are pitch- and formant-disguised before upload.',
-      s4Title: '4. Community Reporting & Moderation',
+      s4Title: '4. Community Reporting, False Info & Takedowns',
       s4Body:
-        'Any post or comment receiving 5 community reports is automatically hidden pending human review. Employers or affected parties may also file a formal review or takedown request at any time.',
+        'Any post or comment receiving 5 community reports is automatically hidden pending human review, and any submission found to contain false information will be permanently taken down. Employers or affected parties may also file a formal review or takedown request at any time.',
     },
     termsAcceptBannerTitle: 'Welcome to No Go Area X',
     termsAcceptBannerBody:

@@ -52,16 +52,16 @@ export const pcm: Dictionary = {
     termsSections: {
       s1Title: '1. Na Wetin Happen To You Direct Only',
       s1Body:
-        'No Go Area X na public notice board for workers inside Naija to share wetin happen to dem direct about unpaid salary, money cut, and work place wey no safe. Abeg no post amebo, fake story, or wetin person tell you.',
+        'No Go Area X na public notice board for workers inside Naija to share wetin happen to dem direct about unpaid salary, money cut, and work place wey no safe. Abeg no post amebo, fake story, or wetin person tell you. Any post wey we find say na lie or false information go comot sharp-sharp.',
       s2Title: '2. No Call Person Real Name Or Drop Personal Info',
       s2Body:
         'Talk about the workplace, bus stop or area, your work role, and how salary or safety dey. No ever put person phone number, house address, bank details, or call private person full name.',
       s3Title: '3. How We Protect Your Privacy',
       s3Body:
         'You no need account, email, or real name to read or post. We no dey track anybody or store phone fingerprint. Any photo go shrink and wipe GPS/EXIF inside your phone first, and voice note go change pitch and tone before e upload.',
-      s4Title: '4. Community Report & Moderation',
+      s4Title: '4. Community Report, False Info & Comot Post',
       s4Body:
-        'Any post or comment wey chop 5 reports from people go hide by itself make human moderators check am. Any boss or person wey e touch fit send Comot Post request anytime.',
+        'Any post or comment wey chop 5 reports from people go hide by itself make human moderators check am, and any post wey we find say na false information go comot forever. Any boss or person wey e touch fit send Comot Post request anytime.',
     },
     termsAcceptBannerTitle: 'Welcome to No Go Area X',
     termsAcceptBannerBody:
