@@ -1094,7 +1094,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
               ) : (
                 <div className="space-y-5">
                   {filteredTakedowns.map((req) => {
-                    const matchedPost = matchPostToReference(req.post_reference, posts);
+                    const isSupport = Boolean(req.post_reference?.startsWith('[SUPPORT]'));
+                    const isAbuseReport = Boolean(req.post_reference?.startsWith('[ABUSE REPORT]'));
+                    const matchedPost =
+                      isSupport || isAbuseReport
+                        ? null
+                        : matchPostToReference(req.post_reference, posts);
                     const confirmKey = `td:${req.id}`;
                     const isBusy = busyActionId === req.id;
 
@@ -1104,6 +1109,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                         <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink/15 dark:border-paper/15 pb-3">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`font-signage text-[11px] uppercase px-2 py-0.5 border-2 rounded-[3px] ${
+                                  isSupport
+                                    ? 'border-nigeria-green bg-nigeria-green text-paper'
+                                    : isAbuseReport
+                                      ? 'border-warning-red bg-warning-red text-paper'
+                                      : 'border-ink dark:border-paper/80 bg-danfo text-ink'
+                                }`}
+                              >
+                                {isSupport ? 'SUPPORT' : isAbuseReport ? 'ABUSE REPORT' : 'TAKEDOWN'}
+                              </span>
                               <span
                                 className={`font-signage text-[11px] uppercase px-2 py-0.5 border-2 rounded-[3px] ${
                                   req.status === 'resolved'
@@ -1123,9 +1139,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
 
                             <p className="text-sm font-bold break-words">
                               {dict.admin.requesterLabel}: {req.requester_name}{' '}
-                              <span className="font-normal text-ink-muted dark:text-ink-dark-muted break-all">
+                              <a
+                                href={`mailto:${req.contact_email}`}
+                                className="font-normal text-nigeria-green dark:text-danfo underline break-all"
+                              >
                                 ({req.contact_email})
-                              </span>
+                              </a>
                             </p>
 
                             <p className="text-xs font-mono font-bold text-nigeria-green dark:text-danfo break-all">
@@ -1234,7 +1253,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               )}
                             </div>
                           </div>
-                        ) : (
+                        ) : !isSupport && !isAbuseReport ? (
                           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-ink/35 dark:border-paper/35 p-3 rounded-[4px] text-xs">
                             <span className="text-ink-muted dark:text-ink-dark-muted">
                               {dict.admin.noAutoMatchHint}
@@ -1253,7 +1272,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, onBack, onNotify }) 
                               </button>
                             )}
                           </div>
-                        )}
+                        ) : null}
 
                         {/* Request Status Controls */}
                         {req.status !== 'resolved' && (

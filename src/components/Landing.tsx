@@ -163,19 +163,16 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
                 {dict.landing.subcopy}
               </p>
 
-              <p
-                className="text-xl sm:text-[26px] text-danfo leading-snug"
-                style={{ fontFamily: 'var(--font-hand)' }}
-              >
+              <p className="text-lg sm:text-2xl font-bold italic text-danfo leading-snug">
                 &ldquo;{dict.brand.mission}&rdquo;
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 min-w-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2 min-w-0">
               <button
                 type="button"
                 onClick={onEnterBoard}
-                className="btn-signage w-full sm:w-auto bg-danfo text-ink px-5 sm:px-6 py-3.5 text-base sm:text-lg text-center whitespace-normal sm:whitespace-nowrap"
+                className="btn-signage min-h-[52px] w-full sm:w-auto bg-danfo text-ink px-6 py-4 text-base sm:text-lg text-center whitespace-normal sm:whitespace-nowrap"
               >
                 {dict.landing.primaryCta} →
               </button>
@@ -183,7 +180,7 @@ export const Landing: React.FC<LandingProps> = ({ lang, onEnterBoard, onShareSto
               <button
                 type="button"
                 onClick={onShareStory}
-                className="btn-signage w-full sm:w-auto bg-paper text-ink px-5 py-3.5 text-base sm:text-lg inline-flex items-center justify-center gap-2 text-center whitespace-normal sm:whitespace-nowrap"
+                className="btn-signage min-h-[52px] w-full sm:w-auto bg-paper text-ink px-6 py-4 text-base sm:text-lg inline-flex items-center justify-center gap-2.5 text-center whitespace-normal sm:whitespace-nowrap"
               >
                 <PenNoticeIcon size={20} className="shrink-0" />
                 <span>{dict.landing.secondaryCta}</span>

@@ -16,6 +16,8 @@ export const pcm: Dictionary = {
     feed: 'Work Board',
     post: 'Drop Your Story',
     terms: 'House Rules',
+    privacy: 'Privacy Policy',
+    contact: 'Contact Us',
     takedown: 'Comot Post',
     admin: 'Admin',
     switchLang: 'English',
@@ -61,6 +63,51 @@ export const pcm: Dictionary = {
       s4Body:
         'Any post or comment wey chop 5 reports from people go hide by itself make human moderators check am. Any boss or person wey e touch fit send Comot Post request anytime.',
     },
+    supportEmail: 'support@nogoareax.com',
+    termsAcceptBannerTitle: 'Welcome to No Go Area X',
+    termsAcceptBannerBody:
+      'As you dey use dis notice board, you agree to our House Rules & Terms and Privacy Policy.',
+    termsAcceptBtn: 'Accept Terms',
+    termsReadBtn: 'Read Terms',
+    privacyReadBtn: 'Privacy Policy',
+    termsAcceptedBadge: 'You Don Accept Terms',
+    privacyTitle: 'Privacy Policy',
+    privacyIntro:
+      'We build No Go Area X from scratch to hide worker identity. We dey collect only wetin small pass to run di notice board.',
+    privacySections: {
+      p1Title: '1. We No Dey Collect Real Identity',
+      p1Body:
+        'You no need email, phone number, or real name to read, post, or comment. Your nickname and anonymous session ID dey stay inside your own phone only.',
+      p2Title: '2. Automatic Photo & Voice Protection',
+      p2Body:
+        'Any photo wey you upload go shrink and wipe camera EXIF plus GPS location inside your browser first. Voice note go change pitch and tone inside your phone before e send.',
+      p3Title: '3. Only Total Count — No Tracking',
+      p3Body:
+        'We no dey use ad trackers, third-party analytics cookies, or device fingerprinting. Daily visits na just total number without storing IP address.',
+      p4Title: '4. Support, Abuse Report & Comot Post',
+      p4Body:
+        'If you message our team, report abuse, or send Comot Post request, di name, email, and message wey you put go show for moderators inside admin desk only make we fit reply and settle am.',
+    },
+    contactTitle: 'Reach Support & Report Abuse',
+    contactIntro:
+      'You get question, need help, or wan report abuse straight to our team? Send message below go admin desk, or email us direct.',
+    contactDirectEmailLabel: 'Direct Support Email',
+    contactTopicLabel: 'Wetin dis message be about?',
+    contactTopics: {
+      support: 'General Support / Question',
+      abuse_report: 'Report Abuse or Harassment',
+      bug: 'Technical Wahala / Bug',
+      other: 'Other Matter',
+    },
+    contactName: 'Your Name or Nickname',
+    contactEmail: 'Your Email (make we fit reply you)',
+    contactMessage: 'Your Message or Report Details',
+    contactMessagePlaceholder: 'Explain your question, support matter, or abuse report well (reach 20 letters)...',
+    contactSubmit: 'Send to Admin Support',
+    contactSuccess:
+      'Your message don reach our admin support desk. We go check am and reply you sharp.',
+    contactValidationError:
+      'Abeg put your name, correct email, and type reach 20 letters inside your message.',
   },
   landing: {
     kicker: 'Anonymous Naija Workers Notice Board',

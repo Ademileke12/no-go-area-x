@@ -159,10 +159,7 @@ export const LanguageGate: React.FC<LanguageGateProps> = ({
             </div>
 
             {selected ? (
-              <p
-                className="text-lg sm:text-xl font-bold leading-snug text-ink dark:text-paper"
-                style={{ fontFamily: 'var(--font-hand)' }}
-              >
+              <p className="text-lg sm:text-xl font-bold italic leading-snug text-ink dark:text-paper">
                 &ldquo;{dict.brand.mission}&rdquo;
               </p>
             ) : (

@@ -19,6 +19,12 @@ const PostDetail = lazy(() =>
 const TermsPage = lazy(() =>
   import('./components/LegalPages.tsx').then((m) => ({ default: m.TermsPage }))
 );
+const PrivacyPage = lazy(() =>
+  import('./components/LegalPages.tsx').then((m) => ({ default: m.PrivacyPage }))
+);
+const ContactPage = lazy(() =>
+  import('./components/LegalPages.tsx').then((m) => ({ default: m.ContactPage }))
+);
 const TakedownPage = lazy(() =>
   import('./components/LegalPages.tsx').then((m) => ({ default: m.TakedownPage }))
 );
@@ -29,6 +35,7 @@ const AdminPage = lazy(() =>
 const LANG_KEY = 'ngax_lang_choice';
 const NICKNAME_KEY = 'ngax_nickname';
 const THEME_KEY = 'ngax_theme';
+const TERMS_ACCEPTED_KEY = 'ngax_terms_accepted';
 
 function parseRouteFromLocation(): { route: AppRoute; postId: string | null } {
   if (window.location.pathname === '/admin') {
@@ -41,6 +48,8 @@ function parseRouteFromLocation(): { route: AppRoute; postId: string | null } {
   if (hash === 'feed') return { route: 'feed', postId: null };
   if (hash === 'wizard') return { route: 'wizard', postId: null };
   if (hash === 'terms') return { route: 'terms', postId: null };
+  if (hash === 'privacy') return { route: 'privacy', postId: null };
+  if (hash === 'contact') return { route: 'contact', postId: null };
   if (hash === 'takedown') return { route: 'takedown', postId: null };
   if (hash === 'admin') return { route: 'admin', postId: null };
   if (hash.startsWith('post/')) {
@@ -60,6 +69,9 @@ export default function App() {
   const [nickname, setNickname] = useState<string>(() => localStorage.getItem(NICKNAME_KEY) ?? '');
   const [uid, setUid] = useState<string>('');
   const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem(THEME_KEY) === 'dark');
+  const [termsAccepted, setTermsAccepted] = useState<boolean>(
+    () => localStorage.getItem(TERMS_ACCEPTED_KEY) === 'true'
+  );
 
   const [{ route, postId }, setRouteState] = useState(() => parseRouteFromLocation());
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
@@ -113,6 +125,11 @@ export default function App() {
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
+  }, []);
+
+  const handleAcceptTerms = useCallback(() => {
+    setTermsAccepted(true);
+    localStorage.setItem(TERMS_ACCEPTED_KEY, 'true');
   }, []);
 
   useEffect(() => {
@@ -199,12 +216,12 @@ export default function App() {
 
       {/* Clean Single-Row 3-Zone Top Bar + Mobile Quick Nav */}
       <header className="sticky top-0 z-30 bg-paper dark:bg-ink border-b-2 border-ink dark:border-paper/80">
-        <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-6">
+        <div className="mx-auto max-w-6xl px-3 sm:px-4 min-h-[60px] py-1.5 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate('landing')}
-            className="font-signage text-sm sm:text-xl tracking-tight text-nigeria-green dark:text-danfo whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6"
+            className="min-h-[48px] px-1.5 font-signage text-sm sm:text-xl tracking-tight text-nigeria-green dark:text-danfo whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6"
           >
             <NoGoAreaMark iconSize={24} />
           </button>
@@ -212,12 +229,12 @@ export default function App() {
           {/* Zone 2: Concise Single-Line Navigation Links */}
           <nav
             aria-label={dict.nav.primaryNavAria}
-            className="hidden md:flex items-center gap-6 text-sm font-bold"
+            className="hidden md:flex items-center gap-2 lg:gap-4 text-sm font-bold"
           >
             <button
               type="button"
               onClick={() => navigate('feed')}
-              className={`whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
+              className={`min-h-[48px] px-2.5 inline-flex items-center whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
                 route === 'feed' ? 'text-nigeria-green dark:text-danfo underline' : ''
               }`}
             >
@@ -226,14 +243,14 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate('language')}
-              className="whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer"
+              className="min-h-[48px] px-2.5 inline-flex items-center whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer"
             >
               {dict.nav.switchLang}
             </button>
             <button
               type="button"
               onClick={() => navigate('terms')}
-              className={`whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
+              className={`min-h-[48px] px-2.5 inline-flex items-center whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
                 route === 'terms' ? 'text-nigeria-green dark:text-danfo underline' : ''
               }`}
             >
@@ -241,11 +258,20 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigate('contact')}
+              className={`min-h-[48px] px-2.5 inline-flex items-center whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
+                route === 'contact' ? 'text-nigeria-green dark:text-danfo underline' : ''
+              }`}
+            >
+              {dict.nav.contact}
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setTakedownPostRef('');
                 navigate('takedown');
               }}
-              className={`whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
+              className={`min-h-[48px] px-2.5 inline-flex items-center whitespace-nowrap shrink-0 hover:underline underline-offset-4 cursor-pointer ${
                 route === 'takedown' ? 'text-nigeria-green dark:text-danfo underline' : ''
               }`}
             >
@@ -259,7 +285,7 @@ export default function App() {
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label={darkMode ? dict.nav.toggleThemeLight : dict.nav.toggleThemeDark}
-              className="min-h-[42px] min-w-[42px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
+              className="min-h-[48px] min-w-[48px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised hover:bg-danfo hover:text-ink transition-colors cursor-pointer"
             >
               {darkMode ? <SunIcon size={18} /> : <MoonIcon size={18} />}
             </button>
@@ -270,7 +296,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStartWizard}
-                className="min-h-[42px] px-3.5 py-1.5 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
+                className="min-h-[48px] px-4 py-2 border-2 border-ink dark:border-paper/85 rounded-[4px] bg-nigeria-green text-paper font-signage text-xs uppercase tracking-wide whitespace-nowrap shrink-0 shadow-[2px_2px_0px_#121212] hover:bg-nigeria-green-dark transition-colors cursor-pointer"
               >
                 {dict.nav.post}
               </button>
@@ -282,7 +308,7 @@ export default function App() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileMenuOpen ? dict.nav.closeMenuAria : dict.nav.openMenuAria}
-              className={`md:hidden min-h-[42px] min-w-[42px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] transition-colors cursor-pointer ${
+              className={`md:hidden min-h-[48px] min-w-[48px] flex items-center justify-center border-2 border-ink dark:border-paper/80 rounded-[4px] transition-colors cursor-pointer ${
                 mobileMenuOpen
                   ? 'bg-danfo text-ink'
                   : 'bg-paper-warm dark:bg-paper-dark-raised text-ink dark:text-paper'
@@ -333,6 +359,24 @@ export default function App() {
                 }`}
               >
                 {dict.nav.terms}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('privacy')}
+                className={`min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer ${
+                  route === 'privacy' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+                }`}
+              >
+                {dict.nav.privacy}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('contact')}
+                className={`min-h-[48px] px-4 py-2.5 text-left text-base font-bold cursor-pointer ${
+                  route === 'contact' ? 'text-nigeria-green dark:text-danfo underline underline-offset-4' : ''
+                }`}
+              >
+                {dict.nav.contact}
               </button>
               <button
                 type="button"
@@ -438,7 +482,27 @@ export default function App() {
             />
           )}
 
-          {route === 'terms' && <TermsPage lang={lang} onBack={() => navigate('feed')} />}
+          {route === 'terms' && (
+            <TermsPage
+              lang={lang}
+              onBack={() => navigate('feed')}
+              termsAccepted={termsAccepted}
+              onAcceptTerms={handleAcceptTerms}
+              onOpenPrivacy={() => navigate('privacy')}
+              onOpenContact={() => navigate('contact')}
+            />
+          )}
+
+          {route === 'privacy' && (
+            <PrivacyPage
+              lang={lang}
+              onBack={() => navigate('feed')}
+              onOpenTerms={() => navigate('terms')}
+              onOpenContact={() => navigate('contact')}
+            />
+          )}
+
+          {route === 'contact' && <ContactPage lang={lang} onBack={() => navigate('feed')} />}
 
           {route === 'takedown' && (
             <TakedownPage
@@ -459,49 +523,71 @@ export default function App() {
       <footer className="mt-10 bg-paper dark:bg-paper-dark border-t-2 border-ink dark:border-paper/80">
         <NigerianDivider variant="danfo" />
         <div className="mx-auto max-w-6xl px-4 py-6 space-y-4">
-          <p className="text-xs sm:text-sm font-semibold text-ink/90 dark:text-paper/90 max-w-3xl">
-            {dict.legal.persistentNotice}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-semibold text-ink/90 dark:text-paper/90 max-w-3xl">
+              {dict.legal.persistentNotice}
+            </p>
+            <a
+              href={`mailto:${dict.legal.supportEmail}`}
+              className="min-h-[48px] px-3.5 py-2 inline-flex items-center border-2 border-ink dark:border-paper/80 rounded-[4px] bg-paper-warm dark:bg-paper-dark-raised text-xs sm:text-sm font-bold hover:bg-danfo hover:text-ink transition-colors"
+            >
+              {dict.legal.supportEmail}
+            </a>
+          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-ink/15 dark:border-paper/15 text-xs font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-ink/15 dark:border-paper/15 text-xs sm:text-sm font-bold">
             <span className="font-signage text-nigeria-green dark:text-danfo inline-flex flex-wrap items-center gap-1.5">
               <NoGoAreaMark iconSize={18} />
               <span>· {dict.brand.tagline}</span>
             </span>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => navigate('feed')}
-                className="hover:underline"
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
               >
                 {dict.nav.feed}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('language')}
-                className="hover:underline"
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
               >
                 {dict.nav.langSwitchPair}
               </button>
               <button
                 type="button"
+                onClick={() => navigate('privacy')}
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
+              >
+                {dict.nav.privacy}
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('terms')}
-                className="hover:underline"
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
               >
                 {dict.nav.terms}
               </button>
               <button
                 type="button"
+                onClick={() => navigate('contact')}
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
+              >
+                {dict.nav.contact}
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('takedown')}
-                className="hover:underline"
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 cursor-pointer"
               >
                 {dict.nav.takedown}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('admin')}
-                className="hover:underline text-ink-muted dark:text-ink-dark-muted"
+                className="min-h-[48px] px-3 py-2 inline-flex items-center hover:underline underline-offset-4 text-ink-muted dark:text-ink-dark-muted cursor-pointer"
               >
                 {dict.nav.admin}
               </button>
@@ -509,6 +595,46 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* First-Visit Terms & Privacy Acceptance Banner */}
+      {!termsAccepted && route !== 'terms' && route !== 'privacy' && (
+        <aside
+          role="region"
+          aria-label={dict.legal.termsAcceptBannerTitle}
+          className="sticky bottom-0 z-40 border-t-2 border-ink dark:border-paper/85 bg-danfo text-ink px-4 py-3.5 shadow-[0_-4px_0px_#121212]"
+        >
+          <div className="mx-auto max-w-6xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 text-xs sm:text-sm">
+              <p className="font-signage uppercase tracking-wide">{dict.legal.termsAcceptBannerTitle}</p>
+              <p className="font-semibold text-ink/90">{dict.legal.termsAcceptBannerBody}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('terms')}
+                className="min-h-[48px] px-4 py-2 border-2 border-ink rounded-[4px] bg-paper text-ink text-xs sm:text-sm font-bold hover:bg-paper-warm transition-colors cursor-pointer"
+              >
+                {dict.legal.termsReadBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('privacy')}
+                className="min-h-[48px] px-4 py-2 border-2 border-ink rounded-[4px] bg-paper text-ink text-xs sm:text-sm font-bold hover:bg-paper-warm transition-colors cursor-pointer"
+              >
+                {dict.legal.privacyReadBtn}
+              </button>
+              <button
+                type="button"
+                onClick={handleAcceptTerms}
+                className="btn-signage min-h-[48px] px-5 py-2 bg-nigeria-green text-paper text-xs sm:text-sm"
+              >
+                {dict.legal.termsAcceptBtn}
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {/* Non-blocking Feedback Toast */}
       {toast && (

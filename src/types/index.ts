@@ -109,6 +109,8 @@ export type AppRoute =
   | 'wizard'
   | 'post'
   | 'terms'
+  | 'privacy'
+  | 'contact'
   | 'takedown'
   | 'admin';
 

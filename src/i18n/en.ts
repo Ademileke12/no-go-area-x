@@ -9,6 +9,8 @@ export const en = {
     feed: 'Notice Board',
     post: 'Pin Your Story',
     terms: 'Terms',
+    privacy: 'Privacy Policy',
+    contact: 'Contact Us',
     takedown: 'Takedown',
     admin: 'Admin',
     switchLang: 'Pidgin',
@@ -54,6 +56,51 @@ export const en = {
       s4Body:
         'Any post or comment receiving 5 community reports is automatically hidden pending human review. Employers or affected parties may also file a formal review or takedown request at any time.',
     },
+    supportEmail: 'support@nogoareax.com',
+    termsAcceptBannerTitle: 'Welcome to No Go Area X',
+    termsAcceptBannerBody:
+      'By continuing to use this notice board, you agree to our Community Rules & Terms and Privacy Policy.',
+    termsAcceptBtn: 'Accept Terms',
+    termsReadBtn: 'Read Terms',
+    privacyReadBtn: 'Privacy Policy',
+    termsAcceptedBadge: 'Terms Accepted',
+    privacyTitle: 'Privacy Policy',
+    privacyIntro:
+      'No Go Area X is built from the ground up to protect worker anonymity. We collect the absolute minimum data needed to run the notice board.',
+    privacySections: {
+      p1Title: '1. Zero Personal Identity Collected',
+      p1Body:
+        'You do not need an email, phone number, or real name to read, post, or comment. Your chosen nickname and anonymous session ID are stored locally on your device.',
+      p2Title: '2. Automatic Media Scrubbing',
+      p2Body:
+        'Photos uploaded to the notice board are compressed and stripped of camera EXIF and GPS location metadata in your browser before upload. Voice notes are pitch- and formant-disguised on your device so your raw voice is never transmitted.',
+      p3Title: '3. Aggregate Counts Only — No Trackers',
+      p3Body:
+        'We do not use advertising trackers, third-party analytics cookies, or device fingerprinting. Daily visit totals are counted purely as aggregate numbers without storing IP addresses.',
+      p4Title: '4. Support, Abuse Reports & Takedowns',
+      p4Body:
+        'If you contact our team, report abuse, or submit a takedown request, the name, email, and message you provide are visible only to platform moderators in the admin desk so we can respond and resolve your request.',
+    },
+    contactTitle: 'Contact Support & Report Abuse',
+    contactIntro:
+      'Have a question, need help, or want to report abuse directly to the team? Send a message below to reach our admin desk, or email us directly.',
+    contactDirectEmailLabel: 'Direct Support Email',
+    contactTopicLabel: 'What is this about?',
+    contactTopics: {
+      support: 'General Support / Question',
+      abuse_report: 'Report Abuse or Harassment',
+      bug: 'Technical Issue / Bug',
+      other: 'Other Inquiry',
+    },
+    contactName: 'Your Name or Nickname',
+    contactEmail: 'Your Email (so we can reply)',
+    contactMessage: 'Your Message or Report Details',
+    contactMessagePlaceholder: 'Describe your question, support need, or abuse report clearly (at least 20 characters)...',
+    contactSubmit: 'Send to Admin Support',
+    contactSuccess:
+      'Your message has been delivered to our admin support desk. We will review and respond as soon as possible.',
+    contactValidationError:
+      'Please enter your name, a valid email address, and at least 20 characters in your message.',
   },
   landing: {
     kicker: 'Anonymous Nigerian Workers Notice Board',

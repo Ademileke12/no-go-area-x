@@ -23,10 +23,10 @@
   --color-tape: #E9DEC3;
   --color-tape-dark: #3A362C;
 
-  /* Typography — Self-hosted WOFF2 (Archivo Black, Public Sans, Caveat Brush) */
+  /* Typography — Self-hosted WOFF2 (Archivo Black & Public Sans only) */
   --font-display: "Archivo Black", "Arial Narrow", sans-serif;
   --font-body: "Public Sans", "Segoe UI", sans-serif;
-  --font-hand: "Caveat Brush", cursive;
+  --font-sans: "Public Sans", "Segoe UI", sans-serif;
 
   /* Radii — Rectangular street signage (4px–6px, never pills) */
   --radius-sign: 4px;

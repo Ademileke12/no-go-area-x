@@ -93,8 +93,7 @@ export const Comments: React.FC<CommentsProps> = ({
         <div>
           <h2
             id="worked-here-heading"
-            className="text-2xl sm:text-3xl font-bold leading-tight"
-            style={{ fontFamily: 'var(--font-hand)' }}
+            className="text-xl sm:text-2xl font-bold italic leading-tight"
           >
             {dict.feed.workedHerePrompt}
           </h2>
